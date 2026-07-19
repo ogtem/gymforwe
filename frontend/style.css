@@ -1,0 +1,1056 @@
+:root {
+    color-scheme: light dark;
+
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --surface-2: #f1f5f9;
+    --surface-3: #e2e8f0;
+    --border: #e5eaf1;
+    --text: #0f172a;
+    --text-soft: #334155;
+    --text-muted: #64748b;
+    --accent: #2563eb;
+    --accent-2: #1d4ed8;
+    --accent-hover: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --accent-soft-border: #bfdbfe;
+    --accent-soft-text: #1e40af;
+    --success: #10b981;
+    --success-hover: #059669;
+    --danger: #ef4444;
+    --danger-hover: #dc2626;
+    --neutral-btn: #64748b;
+    --neutral-btn-hover: #475569;
+    --strong-bg: #111827;
+    --strong-bg-hover: #1f2937;
+    --warn-bg: #fef9c3;
+    --warn-border: #fde047;
+    --shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+    --header-bg: rgba(244, 246, 251, 0.88);
+    --grid: #e8ecf3;
+    --grid-strong: #d4dbe6;
+
+    /* Ölçüm serileri — doğrulanmış palet, sıra sabit (renk körlüğü güvenliği) */
+    --m-weight: #2563eb;
+    --m-arm: #008300;
+    --m-chest: #e87ba4;
+    --m-waist: #eda100;
+    --m-hip: #1baf7a;
+    --m-leg: #eb6834;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #0b1220;
+        --card: #151f31;
+        --surface-2: #1c2940;
+        --surface-3: #2b3a55;
+        --border: #26344d;
+        --text: #e6edf7;
+        --text-soft: #cbd5e1;
+        --text-muted: #8ea0b8;
+        --accent: #3b82f6;
+        --accent-2: #2563eb;
+        --accent-hover: #60a5fa;
+        --accent-soft: #172a4a;
+        --accent-soft-border: #2c4a7c;
+        --accent-soft-text: #9ec4f8;
+        --success: #10b981;
+        --success-hover: #34d399;
+        --danger: #ef4444;
+        --danger-hover: #f87171;
+        --neutral-btn: #475569;
+        --neutral-btn-hover: #64748b;
+        --strong-bg: #24324a;
+        --strong-bg-hover: #2f4162;
+        --warn-bg: #3a300e;
+        --warn-border: #a16207;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        --header-bg: rgba(11, 18, 32, 0.88);
+        --grid: #22304a;
+        --grid-strong: #33465f;
+
+        --m-weight: #3b82f6;
+        --m-arm: #008300;
+        --m-chest: #d55181;
+        --m-waist: #c98500;
+        --m-hip: #199e70;
+        --m-leg: #d95926;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+}
+
+.container {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+h1 {
+    letter-spacing: -0.02em;
+}
+
+h2 {
+    margin-top: 0;
+    font-size: 19px;
+    letter-spacing: -0.01em;
+}
+
+.subtitle {
+    color: var(--text-muted);
+    margin: 0 0 20px;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+/* ---------- Giriş ekranı ---------- */
+
+.login-wrap {
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+}
+
+.login-card {
+    width: min(400px, 100%);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    padding: 32px 24px;
+    text-align: center;
+}
+
+.login-card h1 {
+    margin: 14px 0 4px;
+    font-size: 28px;
+}
+
+.login-card .subtitle {
+    margin-bottom: 24px;
+}
+
+.login-card form {
+    text-align: left;
+}
+
+.login-logo {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto;
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+}
+
+.login-logo svg {
+    width: 40px;
+    height: 40px;
+}
+
+/* ---------- Üst bar ---------- */
+
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    padding-top: calc(12px + env(safe-area-inset-top));
+    background: var(--header-bg);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.brand-logo {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+.brand-logo svg {
+    width: 24px;
+    height: 24px;
+}
+
+.brand-text {
+    display: grid;
+    line-height: 1.2;
+    min-width: 0;
+}
+
+.brand-text strong {
+    font-size: 16px;
+    letter-spacing: -0.01em;
+}
+
+.brand-text span {
+    font-size: 12px;
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.icon-btn {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.icon-btn:hover {
+    background: var(--surface-3);
+    color: var(--text);
+}
+
+.icon-btn svg {
+    width: 21px;
+    height: 21px;
+}
+
+/* ---------- Sekmeler ---------- */
+
+.app-content {
+    padding-top: 16px;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+}
+
+.tab-view {
+    display: grid;
+    gap: 16px;
+}
+
+.tab-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px 10px;
+    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+    background: var(--header-bg);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+}
+
+.tab-btn {
+    flex: 1;
+    max-width: 120px;
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    padding: 8px 4px;
+    background: none;
+    border-radius: 12px;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.tab-btn:hover {
+    background: var(--surface-2);
+}
+
+.tab-btn.active {
+    color: var(--accent);
+}
+
+.tab-btn svg {
+    width: 24px;
+    height: 24px;
+}
+
+/* ---------- İstatistik kartları ---------- */
+
+.stat-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.stat-tile {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 14px 8px 12px;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+}
+
+.stat-value {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* ---------- Kartlar & form ---------- */
+
+.card {
+    background: var(--card);
+    padding: 20px;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+}
+
+form {
+    display: grid;
+    gap: 14px;
+}
+
+label {
+    display: grid;
+    gap: 6px;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+input,
+select,
+textarea {
+    padding: 12px;
+    border: 1px solid var(--surface-3);
+    border-radius: 12px;
+    font-size: 16px;
+    font-family: inherit;
+    background: var(--card);
+    color: var(--text);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+    border-color: var(--accent);
+}
+
+button {
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    background: var(--accent);
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.05s ease;
+}
+
+    button:hover {
+        background: var(--accent-hover);
+    }
+
+    button:active {
+        transform: scale(0.98);
+    }
+
+.primary-cta {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    padding: 14px;
+}
+
+.primary-cta:hover {
+    filter: brightness(1.1);
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+}
+
+.secondary-btn {
+    background: var(--neutral-btn);
+}
+
+    .secondary-btn:hover {
+        background: var(--neutral-btn-hover);
+    }
+
+.delete-btn {
+    background: var(--danger);
+    padding: 10px 14px;
+    font-size: 14px;
+    min-height: 44px;
+}
+
+    .delete-btn:hover {
+        background: var(--danger-hover);
+    }
+
+.error-message {
+    margin-top: 16px;
+    color: var(--danger);
+    font-weight: bold;
+}
+
+/* ---------- Antrenman listesi ---------- */
+
+.workout-list {
+    display: grid;
+    gap: 12px;
+}
+
+.workout-item {
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface-2);
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+}
+
+.workout-info strong {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.workout-info span {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+@media (max-width: 520px) {
+    .workout-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .delete-btn {
+        width: 100%;
+    }
+}
+
+.action-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.edit-btn {
+    background: var(--success);
+    padding: 10px 14px;
+    font-size: 14px;
+    min-height: 44px;
+}
+
+    .edit-btn:hover {
+        background: var(--success-hover);
+    }
+
+@media (max-width: 520px) {
+    .action-buttons {
+        width: 100%;
+    }
+
+        .action-buttons button {
+            flex: 1;
+        }
+}
+
+.weight-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.weight-row label {
+    min-width: 0;
+}
+
+.weight-row input,
+.weight-row select {
+    width: 100%;
+    min-width: 0;
+}
+
+textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+.workout-note {
+    margin-top: 8px;
+    color: var(--text-soft);
+    font-size: 14px;
+    line-height: 1.4;
+    background: var(--card);
+    border-left: 3px solid var(--accent);
+    padding: 8px 10px;
+    border-radius: 8px;
+}
+
+.date-group {
+    display: grid;
+    gap: 10px;
+}
+
+.date-button {
+    width: 100%;
+    text-align: left;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 15px;
+}
+
+    .date-button:hover {
+        background: var(--surface-3);
+    }
+
+.date-content {
+    display: grid;
+    gap: 12px;
+    padding-left: 10px;
+    border-left: 3px solid var(--surface-3);
+}
+
+.date-arrow {
+    transition: transform 0.2s ease;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.date-button.active .date-arrow {
+    transform: rotate(180deg);
+}
+
+/* ---------- Arkadaş görünümü ---------- */
+
+.friend-view-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-soft-border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--accent-soft-text);
+}
+
+.friend-view-banner .secondary-btn {
+    font-size: 14px;
+    padding: 10px 12px;
+}
+
+.friends-list {
+    display: grid;
+    gap: 8px;
+}
+
+.friend-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 14px;
+}
+
+.friend-item button {
+    min-height: 40px;
+    padding: 8px 14px;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.friend-item button:disabled {
+    opacity: 0.7;
+    cursor: default;
+}
+
+.friend-name {
+    font-weight: bold;
+}
+
+.incoming-request {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    border-radius: 12px;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.incoming-request-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.incoming-request-actions button {
+    flex: 1;
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 14px;
+}
+
+.viewers-heading {
+    margin: 16px 0 8px;
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--text-soft);
+}
+
+/* ---------- Takvim ---------- */
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.calendar-header h2 {
+    margin: 0;
+    font-size: 18px;
+    text-transform: capitalize;
+}
+
+.calendar-nav {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px 14px;
+    font-size: 20px;
+    line-height: 1;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+.calendar-nav:hover {
+    background: var(--surface-3);
+}
+
+.calendar-weekdays,
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+}
+
+.calendar-weekdays span {
+    text-align: center;
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--text-muted);
+    padding-bottom: 4px;
+}
+
+.calendar-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 14px;
+    color: var(--text-soft);
+    background: var(--surface-2);
+}
+
+.calendar-day.empty {
+    background: transparent;
+}
+
+.calendar-day.workout-day {
+    background: var(--accent);
+    color: white;
+    font-weight: bold;
+}
+
+.calendar-day.today {
+    outline: 2px solid var(--success);
+    outline-offset: -2px;
+}
+
+/* ---------- Hareket yönetimi ---------- */
+
+.exercise-list {
+    display: grid;
+    gap: 8px;
+}
+
+.exercise-category {
+    margin: 12px 0 2px;
+    font-weight: bold;
+    color: var(--text-soft);
+}
+
+.exercise-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 14px;
+}
+
+.exercise-delete-btn {
+    min-height: 40px;
+    padding: 8px 12px;
+    flex-shrink: 0;
+}
+
+/* ---------- Son antrenman ipucu ---------- */
+
+.fill-last-btn {
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.last-workout-hint {
+    margin: -4px 0 0;
+    font-size: 14px;
+    font-weight: normal;
+    color: var(--text-soft);
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    padding: 8px 10px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* ---------- Ölçümler ---------- */
+
+.measure-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.measure-grid label {
+    min-width: 0;
+}
+
+.measure-grid input {
+    width: 100%;
+    min-width: 0;
+}
+
+@media (max-width: 520px) {
+    .measure-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.metric-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.metric-chip {
+    background: var(--surface-2);
+    color: var(--text-soft);
+    border: 2px solid var(--chip-color, var(--accent));
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 14px;
+    min-height: 40px;
+}
+
+.metric-chip.active {
+    background: var(--chip-color, var(--accent));
+    color: white;
+}
+
+.metric-chip:hover {
+    background: var(--chip-color, var(--accent));
+    color: white;
+    opacity: 0.9;
+}
+
+.measurement-list {
+    display: grid;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.measurement-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.measurement-info strong {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 2px;
+}
+
+.measurement-info span {
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+/* ---------- Haftalık tablo ---------- */
+
+.weekly-stats-list {
+    display: grid;
+    gap: 12px;
+}
+
+.weekly-stat-row {
+    display: grid;
+    grid-template-columns: 84px 1fr 52px;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+}
+
+.weekly-stat-name {
+    font-weight: bold;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.weekly-stat-bar {
+    height: 12px;
+    border-radius: 6px;
+    background: var(--surface-3);
+    overflow: hidden;
+}
+
+.weekly-stat-fill {
+    height: 100%;
+    border-radius: 6px;
+    background: var(--accent);
+}
+
+.weekly-stat-row.me .weekly-stat-fill {
+    background: var(--success);
+}
+
+.weekly-stat-days {
+    color: var(--text-muted);
+    text-align: right;
+}
+
+/* ---------- Grafikler ---------- */
+
+.progress-chart {
+    margin-top: 14px;
+}
+
+.progress-chart-body {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+}
+
+.progress-chart-axis {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 36px;
+    padding: 4px 0;
+    font-size: 13px;
+    color: var(--text-muted);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.progress-svg {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.progress-svg .chart-gridline {
+    stroke: var(--grid);
+    stroke-width: 1;
+}
+
+.progress-svg .chart-baseline {
+    stroke: var(--grid-strong);
+    stroke-width: 1.5;
+}
+
+.progress-svg .chart-line {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.progress-svg .chart-line.thin {
+    stroke-width: 2.5;
+}
+
+.progress-svg .chart-dot {
+    fill: var(--accent);
+    stroke: var(--card);
+    stroke-width: 2;
+}
+
+.progress-svg .chart-value-label {
+    fill: var(--text-soft);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.progress-svg .chart-area-top {
+    stop-color: var(--accent);
+    stop-opacity: 0.2;
+}
+
+.progress-svg .chart-area-bottom {
+    stop-color: var(--accent);
+    stop-opacity: 0;
+}
+
+.progress-chart-dates {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    padding-left: 42px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+/* ---------- Kullanıcı yönetimi ---------- */
+
+.admin-user-list {
+    display: grid;
+    gap: 12px;
+}
+
+.admin-user-item {
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface-2);
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+}
+
+.admin-user-info strong,
+.admin-user-info span {
+    display: block;
+}
+
+.admin-user-info span {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-top: 4px;
+}
+
+.admin-user-actions {
+    display: flex;
+    gap: 8px;
+}
+
+hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 20px 0;
+}
+
+@media (max-width: 520px) {
+    .admin-user-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .admin-user-actions {
+        width: 100%;
+    }
+
+        .admin-user-actions button {
+            flex: 1;
+        }
+
+    .exercise-delete-btn {
+        width: auto;
+    }
+}

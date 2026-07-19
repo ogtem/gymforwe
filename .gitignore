@@ -1,0 +1,7 @@
+node_modules/
+.env
+*.db
+*.db-journal
+.claude/
+AI_SERVIS_EKLEME_PROMPTU.md
+*.bak*
