@@ -1,11 +1,11 @@
-const CACHE_NAME = "malmert-v9";
+const CACHE_NAME = "malmert-v10";
 
 // ?v= değerleri index.html'dekilerle aynı tutulmalı (deploy'da birlikte artır).
 const PRECACHE_URLS = [
     "/",
     "/index.html",
-    "/style.css?v=10",
-    "/script.js?v=10",
+    "/style.css?v=11",
+    "/script.js?v=11",
     "/manifest.json",
     "/icons/icon-192.png",
     "/icons/icon-512.png"

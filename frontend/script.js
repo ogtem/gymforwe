@@ -78,6 +78,44 @@ const adminUserList = document.getElementById("adminUserList");
 
 
 let activeUser = JSON.parse(localStorage.getItem("activeUser")) || null;
+
+// Token süresi dolduğunda (7 gün) backend her authenticated isteğe
+// 401/403 dönüyor ama ~20 farklı fetch çağrı yeri bunu ayrı ayrı ele almıyordu
+// (genel "işlem başarısız" mesajı basıp kullanıcıyı login ekranına atmıyordu).
+// fetch'i burada tek yerden sarmalayıp, sadece Authorization header'lı
+// isteklerde backend'in token-geçersiz mesajlarını yakalayıp otomatik
+// çıkış yapıyoruz — diğer 403'ler (yanlış şifre, yetki yok, sahiplik) bu
+// iki mesaja denk gelmediği için etkilenmiyor.
+const nativeFetch = window.fetch.bind(window);
+const SESSION_EXPIRED_MESSAGES = ["Token bulunamadı.", "Token geçersiz veya süresi dolmuş."];
+
+window.fetch = async function (input, init) {
+    const response = await nativeFetch(input, init);
+    const hasAuthHeader = !!(init && init.headers && init.headers["Authorization"]);
+
+    if (hasAuthHeader && (response.status === 401 || response.status === 403)) {
+        try {
+            const data = await response.clone().json();
+            if (data && SESSION_EXPIRED_MESSAGES.includes(data.message)) {
+                handleSessionExpired();
+            }
+        } catch (error) {
+            // Gövde JSON değilse sessizce geç — çağıran yer kendi hata mesajını gösterir.
+        }
+    }
+
+    return response;
+};
+
+function handleSessionExpired() {
+    if (!activeUser) {
+        return;
+    }
+
+    logout();
+    loginError.textContent = "Oturumun süresi doldu, lütfen tekrar giriş yap.";
+}
+
 let workouts = [];
 let exercises = [];
 let editingId = null;
@@ -1879,7 +1917,13 @@ async function init() {
 
     if (activeUser) {
         await loadWorkouts();
-        showAppScreen();
+
+        // loadWorkouts sırasında token süresi dolmuş çıkabilir (handleSessionExpired
+        // activeUser'ı null'lar) — bu durumda login ekranının üzerine tekrar
+        // app ekranını açmamak için burada yeniden kontrol ediyoruz.
+        if (activeUser) {
+            showAppScreen();
+        }
     } else {
         showLoginScreen();
     }
