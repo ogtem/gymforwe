@@ -9,6 +9,9 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
 const app = express();
+// Prod'da nginx tek proxy katmanı olarak önde duruyor (bkz. compose.yaml/nginx.conf);
+// "1" ile sadece o hop'un X-Forwarded-For'una güvenilir, rate-limiter gerçek istemci IP'sini görür.
+app.set("trust proxy", 1);
 const db = new Database(process.env.DB_PATH || "database.db");
 const JWT_SECRET = process.env.JWT_SECRET;
 
