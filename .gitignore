@@ -5,3 +5,6 @@ node_modules/
 .claude/
 AI_SERVIS_EKLEME_PROMPTU.md
 *.bak*
+NOTES.md
+exercise_videos/
+frontend/videos/

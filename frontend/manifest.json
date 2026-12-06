@@ -1,13 +1,13 @@
 {
     "name": "Spor Ağırlık Takibi",
-    "short_name": "Malmert",
+    "short_name": "Gym",
     "description": "Antrenman ağırlık, set ve tekrar takibi",
     "lang": "tr",
     "start_url": "/",
     "scope": "/",
     "display": "standalone",
-    "background_color": "#f3f4f6",
-    "theme_color": "#2563eb",
+    "background_color": "#EDEAE2",
+    "theme_color": "#35414C",
     "icons": [
         {
             "src": "/icons/icon-192.png",

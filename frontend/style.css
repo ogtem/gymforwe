@@ -1,36 +1,45 @@
 :root {
     color-scheme: light dark;
 
-    --bg: #f4f6fb;
-    --card: #ffffff;
-    --surface-2: #f1f5f9;
-    --surface-3: #e2e8f0;
-    --border: #e5eaf1;
-    --text: #0f172a;
-    --text-soft: #334155;
-    --text-muted: #64748b;
-    --accent: #2563eb;
-    --accent-2: #1d4ed8;
-    --accent-hover: #1d4ed8;
-    --accent-soft: #eff6ff;
-    --accent-soft-border: #bfdbfe;
-    --accent-soft-text: #1e40af;
-    --success: #10b981;
-    --success-hover: #059669;
-    --danger: #ef4444;
-    --danger-hover: #dc2626;
-    --neutral-btn: #64748b;
-    --neutral-btn-hover: #475569;
-    --strong-bg: #111827;
-    --strong-bg-hover: #1f2937;
-    --warn-bg: #fef9c3;
-    --warn-border: #fde047;
-    --shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
-    --header-bg: rgba(244, 246, 251, 0.88);
-    --grid: #e8ecf3;
-    --grid-strong: #d4dbe6;
+    --bg: #EDEAE2;
+    --card: #F8F6F0;
+    --surface-2: #E4DFD2;
+    --surface-3: #D6CFBC;
+    --border: #DAD3C2;
+    --text: #1A1816;
+    --text-soft: #3E382F;
+    --text-muted: #716A5B;
+    --accent: #35414C;
+    --accent-2: #26303A;
+    --accent-hover: #46545F;
+    --accent-soft: #E1E7EA;
+    --accent-soft-border: #BFCCD3;
+    --accent-soft-text: #28333C;
+    --success: #2F7D4F;
+    --success-hover: #266641;
+    --danger: #B23A2E;
+    --danger-hover: #923025;
+    --neutral-btn: #716A5B;
+    --neutral-btn-hover: #585244;
+    --strong-bg: #1A1816;
+    --strong-bg-hover: #2C2820;
+    --warn-bg: #FAEEC9;
+    --warn-border: #D9A91A;
+    --shadow: 0 10px 24px rgba(26, 24, 22, 0.10);
+    --stamp-shadow: 3px 3px 0 rgba(26, 24, 22, 0.85);
+    --stamp-shadow-sm: 2px 2px 0 rgba(26, 24, 22, 0.8);
+    --header-bg: rgba(237, 234, 226, 0.92);
+    --grid: #DED8C9;
+    --grid-strong: #C7BFAC;
 
-    /* Ölçüm serileri — doğrulanmış palet, sıra sabit (renk körlüğü güvenliği) */
+    /* Yarışma ağırlık plakası renk kodu (10kg yeşil/15kg sarı/20kg mavi/25kg
+       kırmızı) — dekoratif değil, uygulamanın fonksiyonel renk sistemi. */
+    --plate-green: #2F7D4F;
+    --plate-amber: #D9A91A;
+    --plate-red: #B23A2E;
+    --plate-blue: #2B5C8A;
+
+    /* Ölçüm serileri — doğrulanmış palet, sıra sabit (renk körlüğü güvenliği için doğrulanmış sıra, değiştirme). */
     --m-weight: #2563eb;
     --m-arm: #008300;
     --m-chest: #e87ba4;
@@ -41,34 +50,41 @@
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --bg: #0b1220;
-        --card: #151f31;
-        --surface-2: #1c2940;
-        --surface-3: #2b3a55;
-        --border: #26344d;
-        --text: #e6edf7;
-        --text-soft: #cbd5e1;
-        --text-muted: #8ea0b8;
-        --accent: #3b82f6;
-        --accent-2: #2563eb;
-        --accent-hover: #60a5fa;
-        --accent-soft: #172a4a;
-        --accent-soft-border: #2c4a7c;
-        --accent-soft-text: #9ec4f8;
-        --success: #10b981;
-        --success-hover: #34d399;
-        --danger: #ef4444;
-        --danger-hover: #f87171;
-        --neutral-btn: #475569;
-        --neutral-btn-hover: #64748b;
-        --strong-bg: #24324a;
-        --strong-bg-hover: #2f4162;
-        --warn-bg: #3a300e;
-        --warn-border: #a16207;
-        --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-        --header-bg: rgba(11, 18, 32, 0.88);
-        --grid: #22304a;
-        --grid-strong: #33465f;
+        --bg: #171511;
+        --card: #211E18;
+        --surface-2: #2A261E;
+        --surface-3: #3A3426;
+        --border: #352F24;
+        --text: #EDE8DD;
+        --text-soft: #C9C2B2;
+        --text-muted: #948C78;
+        --accent: #7C93A3;
+        --accent-2: #9FB4C2;
+        --accent-hover: #93A8B6;
+        --accent-soft: #28323A;
+        --accent-soft-border: #3C4A54;
+        --accent-soft-text: #B9CCD6;
+        --success: #3FA06A;
+        --success-hover: #4DB37A;
+        --danger: #D1554A;
+        --danger-hover: #DD6B60;
+        --neutral-btn: #4A4432;
+        --neutral-btn-hover: #5C5540;
+        --strong-bg: #2C2820;
+        --strong-bg-hover: #3A3528;
+        --warn-bg: #3A2E10;
+        --warn-border: #E8BB3B;
+        --shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+        --stamp-shadow: 3px 3px 0 rgba(0, 0, 0, 0.6);
+        --stamp-shadow-sm: 2px 2px 0 rgba(0, 0, 0, 0.55);
+        --header-bg: rgba(23, 21, 17, 0.92);
+        --grid: #2E291F;
+        --grid-strong: #413A2B;
+
+        --plate-green: #3FA06A;
+        --plate-amber: #E8BB3B;
+        --plate-red: #D1554A;
+        --plate-blue: #4B86B8;
 
         --m-weight: #3b82f6;
         --m-arm: #008300;
@@ -77,6 +93,59 @@
         --m-hip: #199e70;
         --m-leg: #d95926;
     }
+}
+
+/* Barlow Condensed — self-hosted (service worker sadece aynı-origin varlıkları
+   önbelleğe alıyor, CDN linki ilk çevrimdışı açılışta görünmez olurdu).
+   SADECE büyük rakamlarda kullanılır (istatistikler, REKOR rozeti, Hareketler
+   ağırlık değeri) — gövde/form metni sistem fontunda kalıyor. */
+@font-face {
+    font-family: "Barlow Condensed";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("fonts/barlow-600-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122;
+}
+@font-face {
+    font-family: "Barlow Condensed";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("fonts/barlow-600-latinext.woff2") format("woff2");
+    unicode-range: U+0100-024F, U+1E00-1EFF, U+2070-20CF;
+}
+@font-face {
+    font-family: "Barlow Condensed";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("fonts/barlow-700-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122;
+}
+@font-face {
+    font-family: "Barlow Condensed";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("fonts/barlow-700-latinext.woff2") format("woff2");
+    unicode-range: U+0100-024F, U+1E00-1EFF, U+2070-20CF;
+}
+@font-face {
+    font-family: "Barlow Condensed";
+    font-style: normal;
+    font-weight: 800;
+    font-display: swap;
+    src: url("fonts/barlow-800-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122;
+}
+@font-face {
+    font-family: "Barlow Condensed";
+    font-style: normal;
+    font-weight: 800;
+    font-display: swap;
+    src: url("fonts/barlow-800-latinext.woff2") format("woff2");
+    unicode-range: U+0100-024F, U+1E00-1EFF, U+2070-20CF;
 }
 
 * {
@@ -112,6 +181,13 @@ h2 {
     letter-spacing: -0.01em;
 }
 
+h3 {
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--text-soft);
+    margin: 18px 0 8px;
+}
+
 .subtitle {
     color: var(--text-muted);
     margin: 0 0 20px;
@@ -127,21 +203,27 @@ h2 {
     align-items: center;
     justify-content: center;
     padding: 24px 16px;
+    background:
+        repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.025) 0 1px, transparent 1px 7px),
+        repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.025) 0 1px, transparent 1px 7px),
+        var(--bg);
 }
 
 .login-card {
     width: min(400px, 100%);
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 22px;
-    box-shadow: var(--shadow);
+    border-radius: 12px;
+    box-shadow: var(--stamp-shadow);
     padding: 32px 24px;
     text-align: center;
 }
 
 .login-card h1 {
     margin: 14px 0 4px;
-    font-size: 28px;
+    font-size: 34px;
+    font-family: "Barlow Condensed", inherit;
+    font-weight: 800;
 }
 
 .login-card .subtitle {
@@ -156,13 +238,13 @@ h2 {
     width: 68px;
     height: 68px;
     margin: 0 auto;
-    border-radius: 20px;
+    border-radius: 14px;
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
     display: flex;
     align-items: center;
     justify-content: center;
     color: white;
-    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+    box-shadow: var(--stamp-shadow);
 }
 
 .login-logo svg {
@@ -182,7 +264,10 @@ h2 {
     gap: 12px;
     padding: 12px 16px;
     padding-top: calc(12px + env(safe-area-inset-top));
-    background: var(--header-bg);
+    background:
+        repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.035) 0 1px, transparent 1px 6px),
+        repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.035) 0 1px, transparent 1px 6px),
+        var(--header-bg);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--border);
@@ -199,7 +284,7 @@ h2 {
     width: 38px;
     height: 38px;
     flex-shrink: 0;
-    border-radius: 12px;
+    border-radius: 10px;
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
     display: flex;
     align-items: center;
@@ -219,7 +304,9 @@ h2 {
 }
 
 .brand-text strong {
-    font-size: 16px;
+    font-family: "Barlow Condensed", inherit;
+    font-weight: 800;
+    font-size: 19px;
     letter-spacing: -0.01em;
 }
 
@@ -241,7 +328,7 @@ h2 {
     background: var(--surface-2);
     color: var(--text-muted);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 10px;
 }
 
 .icon-btn:hover {
@@ -259,6 +346,7 @@ h2 {
 .app-content {
     padding-top: 16px;
     padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    position: relative;
 }
 
 .tab-view {
@@ -277,7 +365,9 @@ h2 {
     gap: 4px;
     padding: 6px 10px;
     padding-bottom: calc(6px + env(safe-area-inset-bottom));
-    background: var(--header-bg);
+    background:
+        radial-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1.3px) 0 0 / 10px 10px,
+        var(--header-bg);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
     border-top: 1px solid var(--border);
@@ -291,7 +381,7 @@ h2 {
     gap: 3px;
     padding: 8px 4px;
     background: none;
-    border-radius: 12px;
+    border-radius: 10px;
     color: var(--text-muted);
     font-size: 11px;
     font-weight: 600;
@@ -310,7 +400,7 @@ h2 {
     height: 24px;
 }
 
-/* ---------- İstatistik kartları ---------- */
+/* ---------- İstatistik "plakaları" ---------- */
 
 .stat-tiles {
     display: grid;
@@ -319,26 +409,43 @@ h2 {
 }
 
 .stat-tile {
+    aspect-ratio: 1;
     background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    box-shadow: var(--shadow);
-    padding: 14px 8px 12px;
+    border: 3px solid var(--ring-color, var(--accent));
+    border-radius: 50%;
+    padding: 10px 6px;
     display: grid;
     justify-items: center;
+    align-content: center;
     gap: 2px;
 }
 
+.stat-tile--week {
+    --ring-color: var(--plate-blue);
+}
+
+.stat-tile--streak {
+    --ring-color: var(--plate-amber);
+}
+
+.stat-tile--month {
+    --ring-color: var(--plate-green);
+}
+
 .stat-value {
-    font-size: 30px;
+    font-family: "Barlow Condensed", inherit;
+    font-size: 32px;
     font-weight: 800;
     letter-spacing: -0.02em;
     line-height: 1;
+    text-shadow: 1px 1px 0 var(--card), 2px 2px 0 rgba(0, 0, 0, 0.12);
 }
 
 .stat-label {
-    font-size: 12px;
+    font-size: 11px;
     color: var(--text-muted);
+    text-align: center;
+    line-height: 1.2;
 }
 
 /* ---------- Kartlar & form ---------- */
@@ -346,9 +453,8 @@ h2 {
 .card {
     background: var(--card);
     padding: 20px;
-    border-radius: 18px;
+    border-radius: 10px;
     border: 1px solid var(--border);
-    box-shadow: var(--shadow);
 }
 
 form {
@@ -368,7 +474,7 @@ select,
 textarea {
     padding: 12px;
     border: 1px solid var(--surface-3);
-    border-radius: 12px;
+    border-radius: 8px;
     font-size: 16px;
     font-family: inherit;
     background: var(--card);
@@ -386,14 +492,15 @@ textarea:focus {
 button {
     padding: 12px;
     border: none;
-    border-radius: 12px;
+    border-radius: 8px;
     background: var(--accent);
     color: white;
     font-size: 16px;
     font-weight: 700;
     font-family: inherit;
     cursor: pointer;
-    transition: background 0.15s ease, transform 0.05s ease;
+    box-shadow: var(--stamp-shadow-sm);
+    transition: background 0.15s ease, transform 0.05s ease, box-shadow 0.05s ease;
 }
 
     button:hover {
@@ -401,17 +508,48 @@ button {
     }
 
     button:active {
+        transform: translate(2px, 2px);
+        box-shadow: none;
+    }
+
+/* Düz/navigasyon hissi vermesi gereken butonlar damga etkisinden hariç —
+   sekme çubuğu, takvim oku, filtre çipi, akordeon başlığı gibi yerlerde
+   gölge kalabalık durur, eski basit basma tepkisi korunuyor. */
+.icon-btn,
+.tab-btn,
+.calendar-nav,
+.metric-chip,
+.date-button {
+    box-shadow: none;
+}
+
+    .icon-btn:active,
+    .tab-btn:active,
+    .calendar-nav:active,
+    .metric-chip:active,
+    .date-button:active {
         transform: scale(0.98);
+        box-shadow: none;
     }
 
 .primary-cta {
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
     padding: 14px;
+    font-family: "Barlow Condensed", inherit;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: 0.01em;
+    box-shadow: var(--stamp-shadow);
 }
 
 .primary-cta:hover {
-    filter: brightness(1.1);
+    filter: brightness(1.08);
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
+}
+
+.primary-cta:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
 }
 
 .secondary-btn {
@@ -443,13 +581,14 @@ button {
 
 .workout-list {
     display: grid;
-    gap: 12px;
+    gap: 10px;
 }
 
 .workout-item {
-    padding: 14px;
+    padding: 14px 14px 14px 16px;
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
     background: var(--surface-2);
     display: flex;
     justify-content: space-between;
@@ -471,10 +610,6 @@ button {
     .workout-item {
         align-items: flex-start;
         flex-direction: column;
-    }
-
-    .delete-btn {
-        width: 100%;
     }
 }
 
@@ -533,7 +668,7 @@ textarea {
     background: var(--card);
     border-left: 3px solid var(--accent);
     padding: 8px 10px;
-    border-radius: 8px;
+    border-radius: 6px;
 }
 
 .date-group {
@@ -547,6 +682,8 @@ textarea {
     background: var(--surface-2);
     color: var(--text);
     border: 1px solid var(--border);
+    border-bottom: 3px solid var(--border);
+    border-radius: 8px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -555,6 +692,10 @@ textarea {
 
     .date-button:hover {
         background: var(--surface-3);
+    }
+
+    .date-button.active {
+        border-bottom-color: var(--accent);
     }
 
 .date-content {
@@ -574,6 +715,75 @@ textarea {
     transform: rotate(180deg);
 }
 
+/* ---------- Hareketler sekmesi ---------- */
+
+.exercise-history-entry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.exercise-history-entry:last-child {
+    border-bottom: none;
+}
+
+.exercise-history-date {
+    flex: 1 0 100%;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.exercise-history-weight {
+    font-family: "Barlow Condensed", inherit;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -0.01em;
+}
+
+.exercise-history-reps {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.exercise-history-note {
+    flex: 1 0 100%;
+    margin: 2px 0 0;
+    font-size: 13px;
+    font-style: italic;
+    color: var(--text-muted);
+}
+
+.exercise-history-header-text {
+    display: grid;
+    gap: 2px;
+}
+
+.exercise-history-summary {
+    font-weight: 400;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.exercise-history-trend {
+    font-weight: 800;
+}
+
+.exercise-history-trend.trend-up {
+    color: var(--success);
+}
+
+.exercise-history-trend.trend-down {
+    color: var(--danger);
+}
+
+.exercise-history-trend.trend-equal {
+    color: var(--text-muted);
+}
+
 /* ---------- Arkadaş görünümü ---------- */
 
 .friend-view-banner {
@@ -582,19 +792,43 @@ textarea {
     align-items: center;
     gap: 12px;
     flex-wrap: wrap;
-    background: var(--accent-soft);
-    border: 1px solid var(--accent-soft-border);
-    border-radius: 14px;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    border-radius: 10px;
     padding: 12px 14px;
     margin-bottom: 16px;
     font-size: 14px;
     font-weight: bold;
-    color: var(--accent-soft-text);
+    color: var(--text-soft);
 }
 
 .friend-view-banner .secondary-btn {
     font-size: 14px;
     padding: 10px 12px;
+}
+
+.friend-search-form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.friend-search-form input {
+    flex: 1;
+    min-width: 0;
+}
+
+.friend-search-form button {
+    flex-shrink: 0;
+}
+
+#friendSearchResult:not(:empty) {
+    margin-bottom: 14px;
+}
+
+#friendSearchResult p {
+    color: var(--text-muted);
+    font-size: 14px;
 }
 
 .friends-list {
@@ -610,7 +844,7 @@ textarea {
     padding: 8px 12px;
     background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 8px;
     font-size: 14px;
 }
 
@@ -636,7 +870,7 @@ textarea {
     padding: 12px;
     background: var(--warn-bg);
     border: 1px solid var(--warn-border);
-    border-radius: 12px;
+    border-radius: 8px;
     font-size: 14px;
     margin-bottom: 12px;
 }
@@ -722,13 +956,13 @@ textarea {
 }
 
 .calendar-day.workout-day {
-    background: var(--accent);
+    background: var(--plate-green);
     color: white;
     font-weight: bold;
 }
 
 .calendar-day.today {
-    outline: 2px solid var(--success);
+    outline: 2px solid var(--plate-amber);
     outline-offset: -2px;
 }
 
@@ -743,6 +977,8 @@ textarea {
     margin: 12px 0 2px;
     font-weight: bold;
     color: var(--text-soft);
+    border-left: 4px solid var(--accent);
+    padding-left: 8px;
 }
 
 .exercise-item {
@@ -753,7 +989,7 @@ textarea {
     padding: 8px 12px;
     background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 8px;
     font-size: 14px;
 }
 
@@ -780,12 +1016,79 @@ textarea {
     background: var(--accent-soft);
     border-left: 3px solid var(--accent);
     padding: 8px 10px;
-    border-radius: 10px;
+    border-radius: 8px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
+}
+
+.video-watch-btn {
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 14px;
+    flex-shrink: 0;
+    background: var(--neutral-btn);
+    margin-left: auto;
+}
+
+    .video-watch-btn:hover {
+        background: var(--neutral-btn-hover);
+    }
+
+/* ---------- Hareket videosu modalı ---------- */
+
+.video-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.video-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+}
+
+.video-modal-box {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    background: var(--card);
+    border-radius: 14px;
+    box-shadow: var(--stamp-shadow);
+    overflow: hidden;
+}
+
+.video-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.video-modal-close {
+    background: none;
+    min-height: 32px;
+    min-width: 32px;
+    padding: 0;
+    font-size: 16px;
+    line-height: 1;
+    color: var(--text-soft);
+}
+
+#exerciseVideoPlayer {
+    display: block;
+    width: 100%;
+    max-height: 70vh;
+    background: #000;
 }
 
 /* ---------- Ölçümler ---------- */
@@ -853,7 +1156,7 @@ textarea {
     padding: 10px 12px;
     background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 8px;
 }
 
 .measurement-info strong {
@@ -890,25 +1193,59 @@ textarea {
 }
 
 .weekly-stat-bar {
-    height: 12px;
-    border-radius: 6px;
+    height: 14px;
+    border-radius: 3px;
     background: var(--surface-3);
     overflow: hidden;
+    border: 1px solid var(--border);
 }
 
 .weekly-stat-fill {
     height: 100%;
-    border-radius: 6px;
-    background: var(--accent);
+    background-image:
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.1) 0 2px, transparent 2px 10px),
+        linear-gradient(var(--accent), var(--accent));
 }
 
 .weekly-stat-row.me .weekly-stat-fill {
-    background: var(--success);
+    background-image:
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.1) 0 2px, transparent 2px 10px),
+        linear-gradient(var(--success), var(--success));
 }
 
 .weekly-stat-days {
     color: var(--text-muted);
     text-align: right;
+    font-family: "Barlow Condensed", inherit;
+    font-weight: 700;
+    font-size: 16px;
+}
+
+/* ---------- Antrenman Özeti ---------- */
+
+.summary-stat {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 4px;
+}
+
+.summary-stat-label {
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.summary-stat-value {
+    font-family: "Barlow Condensed", inherit;
+    font-weight: 800;
+    font-size: 26px;
+    color: var(--accent);
+    letter-spacing: -0.01em;
 }
 
 /* ---------- Grafikler ---------- */
@@ -971,10 +1308,17 @@ textarea {
     stroke-width: 2;
 }
 
+/* Son nokta Amber plaka rengiyle öne çıkar — JS'e dokunmadan, noktalar DOM'a
+   tarih sırasıyla eklendiği için CSS'teki "son eleman" zaten en güncel kayıt. */
+.progress-svg .chart-dot:last-of-type {
+    fill: var(--plate-amber);
+}
+
 .progress-svg .chart-value-label {
-    fill: var(--text-soft);
-    font-size: 17px;
-    font-weight: 700;
+    font-family: "Barlow Condensed", sans-serif;
+    fill: var(--text);
+    font-size: 19px;
+    font-weight: 800;
 }
 
 .progress-svg .chart-area-top {
@@ -1006,7 +1350,7 @@ textarea {
 .admin-user-item {
     padding: 14px;
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-radius: 8px;
     background: var(--surface-2);
     display: flex;
     justify-content: space-between;
@@ -1053,4 +1397,81 @@ hr {
     .exercise-delete-btn {
         width: auto;
     }
+}
+
+/* ---------- Yeni Rekor kutlaması: "Plaka Çarpması" ---------- */
+/* Animasyonun tamamı GSAP timeline ile sürülüyor (frontend/script.js,
+   showPRCelebration()) — burada sadece dinlenme (resting) görünümü var,
+   @keyframes yok. GSAP'ın elastic/back easing'leri CSS'te doğal
+   hissettirilemeyen gerçek "sekme" fiziği veriyor. */
+
+.pr-celebration {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    pointer-events: none;
+}
+
+.pr-flash {
+    position: absolute;
+    inset: 0;
+    background: var(--plate-red);
+    opacity: 0;
+}
+
+.pr-shockwave {
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    border: 4px solid var(--plate-red);
+    opacity: 0;
+}
+
+.pr-plate {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: var(--strong-bg);
+    border: 5px solid var(--plate-red);
+    box-shadow: var(--stamp-shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+}
+
+.pr-plate-value {
+    font-family: "Barlow Condensed", inherit;
+    font-weight: 800;
+    font-size: 44px;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4);
+}
+
+.pr-plate-unit {
+    font-size: 13px;
+    color: var(--plate-amber);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+}
+
+.pr-label {
+    font-family: "Barlow Condensed", inherit;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: 0.02em;
+    color: var(--plate-red);
+    background: var(--strong-bg);
+    padding: 6px 18px;
+    border-radius: 999px;
+    box-shadow: var(--stamp-shadow);
 }

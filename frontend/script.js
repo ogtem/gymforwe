@@ -24,8 +24,23 @@ const progressSection = document.getElementById("progressSection");
 const progressExerciseSelect = document.getElementById("progressExercise");
 const progressChartContainer = document.getElementById("progressChart");
 
+const trainingSummarySection = document.getElementById("trainingSummarySection");
+const summaryRangeContainer = document.getElementById("summaryRange");
+const summaryVolumeEl = document.getElementById("summaryVolume");
+const muscleBalanceListContainer = document.getElementById("muscleBalanceList");
+const pushPullBalanceContainer = document.getElementById("pushPullBalance");
+
+const exerciseHistoryContainer = document.getElementById("exerciseHistoryList");
+const exerciseHistoryRangeContainer = document.getElementById("exerciseHistoryRange");
+
 const exerciseSelect = document.getElementById("exercise");
 const lastWorkoutHint = document.getElementById("lastWorkoutHint");
+
+const exerciseVideoModal = document.getElementById("exerciseVideoModal");
+const exerciseVideoBackdrop = document.getElementById("exerciseVideoBackdrop");
+const exerciseVideoClose = document.getElementById("exerciseVideoClose");
+const exerciseVideoTitle = document.getElementById("exerciseVideoTitle");
+const exerciseVideoPlayer = document.getElementById("exerciseVideoPlayer");
 
 const weeklyStatsSection = document.getElementById("weeklyStatsSection");
 const weeklyStatsList = document.getElementById("weeklyStatsList");
@@ -40,6 +55,9 @@ const friendsSection = document.getElementById("friendsSection");
 const incomingRequestsContainer = document.getElementById("incomingRequests");
 const friendsListContainer = document.getElementById("friendsList");
 const viewersListContainer = document.getElementById("viewersList");
+const friendSearchForm = document.getElementById("friendSearchForm");
+const friendSearchInput = document.getElementById("friendSearchInput");
+const friendSearchResultContainer = document.getElementById("friendSearchResult");
 
 const measurementSection = document.getElementById("measurementSection");
 const measurementForm = document.getElementById("measurementForm");
@@ -63,6 +81,7 @@ const exercisePanel = document.getElementById("exercisePanel");
 const addExerciseForm = document.getElementById("addExerciseForm");
 const newExerciseCategoryInput = document.getElementById("newExerciseCategory");
 const newExerciseNameInput = document.getElementById("newExerciseName");
+const newExerciseMovementTypeSelect = document.getElementById("newExerciseMovementType");
 const categoryOptionsDatalist = document.getElementById("categoryOptions");
 const exerciseListContainer = document.getElementById("exerciseList");
 const exerciseDeleteWrapper = document.getElementById("exerciseDeleteWrapper");
@@ -123,6 +142,26 @@ let viewingUsername = null; // null = kendi kayıtların; dolu = arkadaş görü
 let calendarDate = new Date();
 let lastWorkoutForFill = null;
 let measurements = [];
+
+// Hareketler sekmesi: her hareket adı için akordeon açık/kapalı durumu.
+let exerciseHistoryState = {};
+// Tarih aralığı filtresi: 0 | 7 | 30 | null (tüm zamanlar). Varsayılan son 30 gün.
+let exerciseHistoryRangeDays = 30;
+
+// Hareketler sekmesi ve Antrenman Özeti ortak kullanıyor (renderDateRangeChips
+// üzerinden). "Bugün" (0) dahil — 0 falsy olduğu için cutoff hesaplaması
+// getCutoffDateKey()'de `=== null` ile kontrol ediliyor, `0 ? ... : ...` tuzağına düşmüyor.
+const EXERCISE_HISTORY_RANGES = [
+    { days: 0, label: "Bugün" },
+    { days: 7, label: "Son 7 gün" },
+    { days: 30, label: "Son 30 gün" },
+    { days: null, label: "Tüm Zamanlar" }
+];
+
+// Antrenman Özeti kartı (hacim/kas dengesi/itme-çekme) için ayrı, bağımsız
+// tarih filtresi — Hareketler sekmesininkiyle aynı seçenekleri kullanır ama
+// kendi state'i var, iki sekme birbirini etkilemez.
+let summaryRangeDays = 30;
 
 // Renkler CSS değişkeni olarak style.css'te iki tema için ayrı tanımlı;
 // sıralama sabit (renk körlüğü güvenliği için doğrulanmış sıra, değiştirme).
@@ -185,19 +224,32 @@ function renderTodayStats() {
         }
     });
 
-    // Seri: bugünden (bugün yoksa dünden) geriye kesintisiz antrenman günü.
-    let streak = 0;
-    const cursor = new Date(now);
-    if (!workoutDays.has(formatLocalDateKey(cursor))) {
-        cursor.setDate(cursor.getDate() - 1);
+    // Seri: her gün spor önerilmediği için günlük değil HAFTALIK seri tutulur —
+    // bu haftadan (hiç kayıt yoksa geçen haftadan) geriye, en az bir kayıt
+    // girilen kesintisiz hafta sayısı.
+    function weekHasWorkout(mondayDate) {
+        for (let i = 0; i < 7; i++) {
+            const d = new Date(mondayDate);
+            d.setDate(mondayDate.getDate() + i);
+            if (workoutDays.has(formatLocalDateKey(d))) {
+                return true;
+            }
+        }
+        return false;
     }
-    while (workoutDays.has(formatLocalDateKey(cursor))) {
-        streak++;
-        cursor.setDate(cursor.getDate() - 1);
+
+    let weekStreak = 0;
+    const cursorMonday = new Date(monday);
+    if (!weekHasWorkout(cursorMonday)) {
+        cursorMonday.setDate(cursorMonday.getDate() - 7);
+    }
+    while (weekHasWorkout(cursorMonday)) {
+        weekStreak++;
+        cursorMonday.setDate(cursorMonday.getDate() - 7);
     }
 
     statWeekEl.textContent = weekCount;
-    statStreakEl.textContent = streak;
+    statStreakEl.textContent = weekStreak;
     statMonthEl.textContent = monthCount;
 }
 
@@ -346,6 +398,15 @@ function logout() {
     calendarDate = new Date();
     lastWorkoutForFill = null;
     measurements = [];
+    exerciseHistoryState = {};
+    exerciseHistoryRangeDays = 30;
+    exerciseHistoryContainer.innerHTML = "";
+    exerciseHistoryRangeContainer.innerHTML = "";
+    summaryRangeDays = 30;
+    summaryRangeContainer.innerHTML = "";
+    summaryVolumeEl.textContent = "0 kg";
+    muscleBalanceListContainer.innerHTML = "";
+    pushPullBalanceContainer.innerHTML = "";
     activeMetrics = new Set(["weight"]);
     measurementSection.classList.add("hidden");
     measurementChartArea.classList.add("hidden");
@@ -361,6 +422,8 @@ function logout() {
     incomingRequestsContainer.innerHTML = "";
     friendsListContainer.innerHTML = "";
     viewersListContainer.innerHTML = "";
+    friendSearchForm.reset();
+    friendSearchResultContainer.innerHTML = "";
 
     document.getElementById("date").valueAsDate = new Date();
 
@@ -416,6 +479,14 @@ async function loadExercises() {
         exercises = await response.json();
         rebuildExerciseSelect();
         populateCategoryDatalist();
+
+        // Hareketler sekmesi, Antrenman Özeti ve İlerleme grafiğinin İtme/Çekme
+        // Hacmi serileri exercises kataloğundan okuyor; showAppScreen()
+        // loadExercises()'ı await etmediği için ilk render'da katalog boş
+        // olabilir — burada tazelenir.
+        renderExerciseHistory();
+        renderTrainingSummary();
+        renderProgressChart();
 
         if (activeUser.role === "admin") {
             exerciseDeleteWrapper.classList.remove("hidden");
@@ -499,14 +570,54 @@ function renderExerciseAdmin() {
             const item = document.createElement("div");
             item.className = "exercise-item";
 
+            const movementType = exercise.movementType || "";
+
             item.innerHTML = `
                 <span>${escapeHTML(exercise.name)}</span>
+                <select class="exercise-movement-select" data-id="${escapeHTML(exercise.id)}">
+                    <option value="" ${movementType === "" ? "selected" : ""}>Hariç</option>
+                    <option value="itme" ${movementType === "itme" ? "selected" : ""}>İtme</option>
+                    <option value="cekme" ${movementType === "cekme" ? "selected" : ""}>Çekme</option>
+                </select>
                 <button type="button" class="delete-btn exercise-delete-btn" onclick="deleteExercise('${exercise.id}')">Sil</button>
             `;
 
             exerciseListContainer.appendChild(item);
         });
     });
+
+    exerciseListContainer.querySelectorAll(".exercise-movement-select").forEach(function (select) {
+        select.addEventListener("change", function () {
+            updateExerciseMovementType(select.dataset.id, select.value || null);
+        });
+    });
+}
+
+// Var olan bir hareketin İtme/Çekme etiketini değiştirir — ayrı bir "Kaydet"
+// butonu yok, mevcut metric-chip tarzı anlık-kaydetme deseniyle tutarlı.
+async function updateExerciseMovementType(id, movementType) {
+    try {
+        const response = await fetch(`${API_URL}/admin/exercises/${id}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${activeUser.token}`
+            },
+            body: JSON.stringify({ movementType })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.message || "Hareket güncellenemedi.");
+            return;
+        }
+
+        await loadExercises();
+    } catch (error) {
+        alert("Hareket güncellenirken hata oluştu.");
+        console.error(error);
+    }
 }
 
 async function deleteExercise(id) {
@@ -636,6 +747,20 @@ function parseWeightValue(weightString) {
     return match ? parseFloat(match[0]) : NaN;
 }
 
+// Epley formülüyle tahmini tek-tekrar-maksimumu (1RM) — "Son: ..." oku ve
+// REKOR tespiti artık ham ağırlık yerine bunu karşılaştırıyor, böylece
+// 75kg×10 gibi bir kayıt 80kg×1'den daha yüksek 1RM verebiliyor.
+// Tekrar sayısı okunamıyorsa (ya da 1 ise) ham ağırlığa düşer.
+function estimateOneRepMax(weightValue, reps) {
+    const repsNum = parseFloat(reps);
+
+    if (weightValue == null || !Number.isFinite(repsNum) || repsNum <= 1) {
+        return weightValue;
+    }
+
+    return weightValue * (1 + repsNum / 30);
+}
+
 function getExerciseNames() {
     const names = new Set(workouts.map(function (workout) {
         return workout.exercise;
@@ -646,10 +771,18 @@ function getExerciseNames() {
     });
 }
 
-function populateProgressExerciseSelect() {
-    const exercises = getExerciseNames();
+// Grafik seçicide tekil hareketlerin yanında, tüm hareketlerden gün gün
+// toplanan özet serileri de seçilebiliyor (bkz. computeDailyVolumeSeries).
+const PROGRESS_SPECIAL_SERIES = [
+    { id: "__toplam_hacim__", label: "Toplam Hacim", movementType: null },
+    { id: "__itme_hacmi__", label: "İtme Hacmi", movementType: "itme" },
+    { id: "__cekme_hacmi__", label: "Çekme Hacmi", movementType: "cekme" }
+];
 
-    if (exercises.length === 0) {
+function populateProgressExerciseSelect() {
+    const exerciseNames = getExerciseNames();
+
+    if (exerciseNames.length === 0) {
         progressSection.classList.add("hidden");
         progressExerciseSelect.innerHTML = "";
         return;
@@ -661,48 +794,117 @@ function populateProgressExerciseSelect() {
 
     progressExerciseSelect.innerHTML = "";
 
-    exercises.forEach(function (exercise) {
+    const summaryGroup = document.createElement("optgroup");
+    summaryGroup.label = "Özet";
+    PROGRESS_SPECIAL_SERIES.forEach(function (series) {
+        const option = document.createElement("option");
+        option.value = series.id;
+        option.textContent = series.label;
+        summaryGroup.appendChild(option);
+    });
+    progressExerciseSelect.appendChild(summaryGroup);
+
+    const exerciseGroup = document.createElement("optgroup");
+    exerciseGroup.label = "Hareketler";
+    exerciseNames.forEach(function (exercise) {
         const option = document.createElement("option");
         option.value = exercise;
         option.textContent = exercise;
-        progressExerciseSelect.appendChild(option);
+        exerciseGroup.appendChild(option);
     });
+    progressExerciseSelect.appendChild(exerciseGroup);
 
-    if (exercises.includes(previousValue)) {
+    const validValues = PROGRESS_SPECIAL_SERIES.map(function (s) { return s.id; }).concat(exerciseNames);
+    if (validValues.includes(previousValue)) {
         progressExerciseSelect.value = previousValue;
     }
 }
 
-function renderProgressChart() {
-    const selectedExercise = progressExerciseSelect.value;
+// Seçilen hareketin değil, TÜM hareketlerin (ya da movementType filtreliyse
+// sadece itme/çekme etiketli olanların) gün bazında toplam hacmini
+// (ağırlık × set × tekrar) döner — ilerleme grafiğindeki "Özet" serileri için.
+function computeDailyVolumeSeries(movementType) {
+    const movementTypeByName = new Map();
+    exercises.forEach(function (exercise) {
+        movementTypeByName.set(exercise.name, exercise.movementType);
+    });
 
-    if (!selectedExercise) {
-        progressChartContainer.innerHTML = "";
-        return;
-    }
+    const volumeByDate = new Map();
 
-    const points = workouts
-        .filter(function (workout) {
-            return workout.exercise === selectedExercise;
-        })
-        .map(function (workout) {
-            return {
-                date: workout.date,
-                value: workout.weightValue != null
-                    ? workout.weightValue
-                    : parseWeightValue(workout.weight)
-            };
-        })
-        .filter(function (point) {
-            return !Number.isNaN(point.value);
+    workouts.forEach(function (workout) {
+        if (movementType && movementTypeByName.get(workout.exercise) !== movementType) {
+            return;
+        }
+
+        if (workout.weightValue == null) {
+            return;
+        }
+
+        const setsNum = parseFloat(workout.sets);
+        const repsNum = parseFloat(workout.reps);
+
+        if (!Number.isFinite(setsNum) || !Number.isFinite(repsNum)) {
+            return;
+        }
+
+        const volume = workout.weightValue * setsNum * repsNum;
+        volumeByDate.set(workout.date, (volumeByDate.get(workout.date) || 0) + volume);
+    });
+
+    return Array.from(volumeByDate.entries())
+        .map(function ([date, value]) {
+            return { date: date, value: Math.round(value) };
         })
         .sort(function (a, b) {
             return new Date(a.date) - new Date(b.date);
         });
+}
+
+function renderProgressChart() {
+    const selectedValue = progressExerciseSelect.value;
+
+    if (!selectedValue) {
+        progressChartContainer.innerHTML = "";
+        return;
+    }
+
+    const specialSeries = PROGRESS_SPECIAL_SERIES.find(function (series) {
+        return series.id === selectedValue;
+    });
+
+    const chartTitle = specialSeries ? specialSeries.label : selectedValue;
+    const isVolumeSeries = Boolean(specialSeries);
+
+    const points = specialSeries
+        ? computeDailyVolumeSeries(specialSeries.movementType)
+        : workouts
+            .filter(function (workout) {
+                return workout.exercise === selectedValue;
+            })
+            .map(function (workout) {
+                return {
+                    date: workout.date,
+                    value: workout.weightValue != null
+                        ? workout.weightValue
+                        : parseWeightValue(workout.weight)
+                };
+            })
+            .filter(function (point) {
+                return !Number.isNaN(point.value);
+            })
+            .sort(function (a, b) {
+                return new Date(a.date) - new Date(b.date);
+            });
 
     if (points.length < 2) {
-        progressChartContainer.innerHTML = "<p>Bu hareket için grafik çizilebilmesi adına en az 2 sayısal kayıt gerekiyor.</p>";
+        progressChartContainer.innerHTML = `<p>${escapeHTML(chartTitle)} için grafik çizilebilmesi adına en az 2 sayısal kayıt gerekiyor.</p>`;
         return;
+    }
+
+    // Hacim serileri tam sayı ve binlik ayraçla ("2.850"), hareket ağırlığı
+    // tek ondalıkla ("62.5") gösterilir.
+    function formatPointValue(value) {
+        return isVolumeSeries ? Math.round(value).toLocaleString("tr-TR") : value.toFixed(1);
     }
 
     const width = 520;
@@ -760,7 +962,7 @@ function renderProgressChart() {
 
             return `
                 <circle cx="${x}" cy="${y}" r="${isLast ? 7 : 5}" class="chart-dot">
-                    <title>${escapeHTML(formatDate(point.date))} — ${escapeHTML(point.value)}</title>
+                    <title>${escapeHTML(formatDate(point.date))} — ${escapeHTML(formatPointValue(point.value))}</title>
                 </circle>
             `;
         })
@@ -771,7 +973,7 @@ function renderProgressChart() {
     const lastX = xForIndex(points.length - 1);
     const lastY = yForValue(last.value);
     const labelAnchor = points.length === 1 ? "middle" : "end";
-    const lastLabel = `<text class="chart-value-label" x="${lastX}" y="${Math.max(lastY - 14, 14)}" text-anchor="${labelAnchor}">${escapeHTML(last.value)}</text>`;
+    const lastLabel = `<text class="chart-value-label" x="${lastX}" y="${Math.max(lastY - 14, 14)}" text-anchor="${labelAnchor}">${escapeHTML(formatPointValue(last.value))}</text>`;
 
     const firstDateLabel = formatDate(points[0].date);
     const lastDateLabel = formatDate(points[points.length - 1].date);
@@ -781,11 +983,11 @@ function renderProgressChart() {
     progressChartContainer.innerHTML = `
         <div class="progress-chart-body">
             <div class="progress-chart-axis">
-                <span>${escapeHTML(maxValue.toFixed(1))}</span>
-                <span>${escapeHTML(minValue.toFixed(1))}</span>
+                <span>${escapeHTML(formatPointValue(maxValue))}</span>
+                <span>${escapeHTML(formatPointValue(minValue))}</span>
             </div>
 
-            <svg viewBox="0 0 ${width} ${height}" class="progress-svg" role="img" aria-label="${escapeHTML(selectedExercise)} ilerleme grafiği">
+            <svg viewBox="0 0 ${width} ${height}" class="progress-svg" role="img" aria-label="${escapeHTML(chartTitle)} ilerleme grafiği">
                 <defs>
                     <linearGradient id="progressArea" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0" class="chart-area-top" />
@@ -1077,6 +1279,32 @@ async function loadShareOverview() {
     }
 }
 
+// Hem ana liste (zaten ilişkin olanlar) hem arama sonucu için tek satır
+// kurulumu — durum (status) aynı mantıkla butona dönüşüyor.
+function buildFriendRow(user) {
+    const row = document.createElement("div");
+    row.className = "friend-item";
+
+    let actionHtml = "";
+
+    if (user.status === "approved") {
+        actionHtml = `<button type="button" onclick="viewFriend('${escapeHTML(user.username)}', '${escapeHTML(user.name)}')">Görüntüle</button>`;
+    } else if (user.status === "pending") {
+        actionHtml = `<button type="button" class="secondary-btn" disabled>Beklemede</button>`;
+    } else if (user.status === "rejected") {
+        actionHtml = `<button type="button" class="secondary-btn" onclick="sendShareRequest('${escapeHTML(user.username)}')">Tekrar İste</button>`;
+    } else {
+        actionHtml = `<button type="button" onclick="sendShareRequest('${escapeHTML(user.username)}')">İstek Gönder</button>`;
+    }
+
+    row.innerHTML = `
+        <span class="friend-name">${escapeHTML(user.name)}</span>
+        ${actionHtml}
+    `;
+
+    return row;
+}
+
 function renderShareOverview(data) {
     incomingRequestsContainer.innerHTML = "";
     friendsListContainer.innerHTML = "";
@@ -1098,31 +1326,11 @@ function renderShareOverview(data) {
     });
 
     if (data.users.length === 0) {
-        friendsListContainer.innerHTML = "<p>Başka kullanıcı yok.</p>";
+        friendsListContainer.innerHTML = "<p>Henüz kimseyle bağlantın yok — yukarıdan kullanıcı adıyla ara.</p>";
     }
 
     data.users.forEach(function (user) {
-        const row = document.createElement("div");
-        row.className = "friend-item";
-
-        let actionHtml = "";
-
-        if (user.status === "approved") {
-            actionHtml = `<button type="button" onclick="viewFriend('${escapeHTML(user.username)}', '${escapeHTML(user.name)}')">Görüntüle</button>`;
-        } else if (user.status === "pending") {
-            actionHtml = `<button type="button" class="secondary-btn" disabled>Beklemede</button>`;
-        } else if (user.status === "rejected") {
-            actionHtml = `<button type="button" class="secondary-btn" onclick="sendShareRequest('${escapeHTML(user.username)}')">Tekrar İste</button>`;
-        } else {
-            actionHtml = `<button type="button" onclick="sendShareRequest('${escapeHTML(user.username)}')">İstek Gönder</button>`;
-        }
-
-        row.innerHTML = `
-            <span class="friend-name">${escapeHTML(user.name)}</span>
-            ${actionHtml}
-        `;
-
-        friendsListContainer.appendChild(row);
+        friendsListContainer.appendChild(buildFriendRow(user));
     });
 
     if (data.viewers.length > 0) {
@@ -1164,11 +1372,51 @@ async function sendShareRequest(owner) {
         }
 
         await loadShareOverview();
+
+        // Arama sonucundan gönderildiyse temizlenir — kişi artık ana listede görünüyor.
+        friendSearchInput.value = "";
+        friendSearchResultContainer.innerHTML = "";
     } catch (error) {
         alert("İstek gönderilirken hata oluştu.");
         console.error(error);
     }
 }
+
+async function searchFriend(username) {
+    friendSearchResultContainer.innerHTML = "";
+
+    try {
+        const response = await fetch(`${API_URL}/share/search?username=${encodeURIComponent(username)}`, {
+            headers: {
+                "Authorization": `Bearer ${activeUser.token}`
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            friendSearchResultContainer.innerHTML = `<p>${escapeHTML(data.message || "Kullanıcı bulunamadı.")}</p>`;
+            return;
+        }
+
+        friendSearchResultContainer.appendChild(buildFriendRow(data));
+    } catch (error) {
+        friendSearchResultContainer.innerHTML = "<p>Arama sırasında hata oluştu.</p>";
+        console.error(error);
+    }
+}
+
+friendSearchForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const username = friendSearchInput.value.trim();
+
+    if (!username) {
+        return;
+    }
+
+    await searchFriend(username);
+});
 
 async function answerShareRequest(id, action) {
     try {
@@ -1279,6 +1527,42 @@ function renderCalendar() {
     }
 }
 
+function openExerciseVideo(videoFile, exerciseName) {
+    exerciseVideoTitle.textContent = exerciseName;
+    exerciseVideoPlayer.src = `videos/${videoFile}`;
+    exerciseVideoModal.classList.remove("hidden");
+    exerciseVideoPlayer.play().catch(function () {
+        // Otomatik oynatma tarayıcıca engellenebilir, kullanıcı play tuşuna basar.
+    });
+}
+
+function closeExerciseVideo() {
+    exerciseVideoModal.classList.add("hidden");
+    exerciseVideoPlayer.pause();
+    exerciseVideoPlayer.removeAttribute("src");
+    exerciseVideoPlayer.load();
+}
+
+exerciseVideoClose.addEventListener("click", closeExerciseVideo);
+exerciseVideoBackdrop.addEventListener("click", closeExerciseVideo);
+document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && !exerciseVideoModal.classList.contains("hidden")) {
+        closeExerciseVideo();
+    }
+});
+
+function getExerciseVideoButtonHtml(exerciseName) {
+    const catalogEntry = exercises.find(function (exercise) {
+        return exercise.name === exerciseName;
+    });
+
+    if (!catalogEntry || !catalogEntry.videoFile) {
+        return "";
+    }
+
+    return `<button type="button" class="video-watch-btn" onclick="openExerciseVideo('${escapeHTML(catalogEntry.videoFile)}', '${escapeHTML(exerciseName)}')">▶ Nasıl yapılır</button>`;
+}
+
 function updateLastWorkoutHint() {
     const exercise = exerciseSelect.value;
 
@@ -1295,9 +1579,14 @@ function updateLastWorkoutHint() {
             return new Date(b.date) - new Date(a.date);
         });
 
+    const videoButtonHtml = getExerciseVideoButtonHtml(exercise);
+
     if (pastWorkouts.length === 0) {
         lastWorkoutForFill = null;
-        lastWorkoutHint.textContent = "Bu hareket için önceki kaydın yok — ilk kayıt!";
+        lastWorkoutHint.innerHTML = `
+            <span>Bu hareket için önceki kaydın yok — ilk kayıt!</span>
+            ${videoButtonHtml}
+        `;
     } else {
         const last = pastWorkouts[0];
         lastWorkoutForFill = last;
@@ -1305,6 +1594,7 @@ function updateLastWorkoutHint() {
         lastWorkoutHint.innerHTML = `
             <span>Son: ${escapeHTML(formatDate(last.date))} — ${escapeHTML(last.weight)} · ${escapeHTML(last.sets)} set x ${escapeHTML(last.reps)} tekrar</span>
             <button type="button" class="fill-last-btn" onclick="fillLastWorkout()">Aynısını Doldur</button>
+            ${videoButtonHtml}
         `;
     }
 
@@ -1381,9 +1671,308 @@ function renderWeeklyStats(stats) {
     });
 }
 
+// Hareketler sekmesi: tüm hareketleri tek seferde, satır satır (dropdown yok)
+// listeler. Başlığa tıklayınca 3 durum arasında döner: kapalı → ağırlık+tekrar
+// → +not → kapalı. .date-button/.date-content/.date-arrow mevcut akordeon
+// stilini (Antrenman Geçmişi'ndeki tarih akordeonuyla aynı) tekrar kullanır.
+// Ortak tarih-aralığı çip oluşturucu — Hareketler sekmesi ve Antrenman Özeti
+// kartı aynı 7/30/Tüm Zamanlar seçeneklerini, kendi bağımsız state'leriyle kullanır.
+function renderDateRangeChips(container, currentDays, onChange) {
+    container.innerHTML = "";
+
+    EXERCISE_HISTORY_RANGES.forEach(function (range) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "metric-chip" + (currentDays === range.days ? " active" : "");
+        chip.textContent = range.label;
+
+        chip.addEventListener("click", function () {
+            onChange(range.days);
+        });
+
+        container.appendChild(chip);
+    });
+}
+
+function renderExerciseHistoryRangeChips() {
+    renderDateRangeChips(exerciseHistoryRangeContainer, exerciseHistoryRangeDays, function (days) {
+        exerciseHistoryRangeDays = days;
+        renderExerciseHistory();
+    });
+}
+
+// Hareket adlarını kategoriye göre gruplar (sıra: kataloğun kendi sırası,
+// groupExercisesByCategory() ile aynı mantık). Kataloğunda artık olmayan
+// (silinmiş) hareket adları "Diğer" kovasına düşer, her zaman en sonda.
+function groupExerciseNamesByCategory(names) {
+    const categoryByName = new Map();
+    exercises.forEach(function (exercise) {
+        categoryByName.set(exercise.name, exercise.category);
+    });
+
+    const nameSet = new Set(names);
+    const grouped = new Map();
+
+    exercises.forEach(function (exercise) {
+        if (nameSet.has(exercise.name) && !grouped.has(exercise.category)) {
+            grouped.set(exercise.category, []);
+        }
+    });
+
+    names.forEach(function (name) {
+        const category = categoryByName.get(name) || "Diğer";
+        if (!grouped.has(category)) {
+            grouped.set(category, []);
+        }
+        grouped.get(category).push(name);
+    });
+
+    return grouped;
+}
+
+// rangeDays === null → sınır yok (tüm zamanlar). `rangeDays ? ... : ...` YAZMA —
+// "Bugün" (0) JS'te falsy olduğu için öyle yazılırsa yanlışlıkla tüm zamanlar gibi davranır.
+function getCutoffDateKey(rangeDays) {
+    if (rangeDays === null) {
+        return null;
+    }
+
+    return formatLocalDateKey(new Date(Date.now() - rangeDays * 24 * 60 * 60 * 1000));
+}
+
+function renderExerciseHistory() {
+    renderExerciseHistoryRangeChips();
+
+    const cutoffKey = getCutoffDateKey(exerciseHistoryRangeDays);
+
+    const workoutsInRange = cutoffKey
+        ? workouts.filter(function (workout) { return workout.date >= cutoffKey; })
+        : workouts;
+
+    const exerciseNames = Array.from(new Set(workoutsInRange.map(function (w) { return w.exercise; })))
+        .sort(function (a, b) { return a.localeCompare(b, "tr"); });
+
+    exerciseHistoryContainer.innerHTML = "";
+
+    if (exerciseNames.length === 0) {
+        exerciseHistoryContainer.innerHTML = "<p>Bu aralıkta kayıt yok.</p>";
+        return;
+    }
+
+    const grouped = groupExerciseNamesByCategory(exerciseNames);
+
+    grouped.forEach(function (namesInCategory, category) {
+        const heading = document.createElement("p");
+        heading.className = "exercise-category";
+        heading.textContent = category;
+        exerciseHistoryContainer.appendChild(heading);
+
+        namesInCategory.forEach(function (name) {
+            const isOpen = !!exerciseHistoryState[name];
+
+            const entries = workoutsInRange
+                .filter(function (workout) {
+                    return workout.exercise === name;
+                })
+                .sort(function (a, b) {
+                    return new Date(b.date) - new Date(a.date);
+                });
+
+            const last = entries[0];
+
+            // Ok, aktif tarih filtresinden BAĞIMSIZ gerçek bir önceki kayda göre
+            // hesaplanır — yoksa "Son 7 gün" gibi dar bir aralıkta tek kayıt
+            // kaldığında ok kaybolur/tutarsızlaşır (filtre değişince anlamı değişir).
+            const allEntriesForExercise = workouts
+                .filter(function (workout) { return workout.exercise === name; })
+                .sort(function (a, b) { return new Date(b.date) - new Date(a.date); });
+            const lastIndex = allEntriesForExercise.findIndex(function (workout) { return workout.id === last.id; });
+            const prior = lastIndex >= 0 ? allEntriesForExercise[lastIndex + 1] : undefined;
+
+            // Karşılaştırma ham ağırlık değil tahmini 1RM üzerinden — 75kg×10,
+            // 80kg×1'den daha yüksek 1RM verip ↑ gösterebilir. "Son: ..." satırı
+            // yine gerçek ağırlığı/tekrarı yazmaya devam ediyor, sadece ok daha akıllı.
+            let trendHtml = "";
+            if (prior && last.weightValue != null && prior.weightValue != null) {
+                const lastOneRepMax = estimateOneRepMax(last.weightValue, last.reps);
+                const priorOneRepMax = estimateOneRepMax(prior.weightValue, prior.reps);
+
+                if (lastOneRepMax > priorOneRepMax) {
+                    trendHtml = `<span class="exercise-history-trend trend-up">↑</span>`;
+                } else if (lastOneRepMax < priorOneRepMax) {
+                    trendHtml = `<span class="exercise-history-trend trend-down">↓</span>`;
+                } else {
+                    trendHtml = `<span class="exercise-history-trend trend-equal">→</span>`;
+                }
+            }
+
+            const group = document.createElement("div");
+            group.className = "date-group";
+
+            const header = document.createElement("button");
+            header.type = "button";
+            header.className = "date-button" + (isOpen ? " active" : "");
+            header.innerHTML = `
+                <span class="exercise-history-header-text">
+                    <strong>${escapeHTML(name)}</strong>
+                    <span class="exercise-history-summary">Son: ${escapeHTML(last.weight)} · ${escapeHTML(last.sets)}x${escapeHTML(last.reps)} ${trendHtml}</span>
+                </span>
+                <span class="date-arrow">▼</span>
+            `;
+            header.addEventListener("click", function () {
+                exerciseHistoryState[name] = !isOpen;
+                renderExerciseHistory();
+            });
+
+            const content = document.createElement("div");
+            content.className = "date-content" + (isOpen ? "" : " hidden");
+
+            content.innerHTML = entries.map(function (entry) {
+                const noteHtml = entry.note
+                    ? `<p class="exercise-history-note">${escapeHTML(entry.note)}</p>`
+                    : "";
+
+                return `
+                    <div class="exercise-history-entry">
+                        <span class="exercise-history-date">${escapeHTML(formatDate(entry.date))}</span>
+                        <span class="exercise-history-weight">${escapeHTML(entry.weight)}</span>
+                        <span class="exercise-history-reps">${escapeHTML(entry.sets)}x${escapeHTML(entry.reps)}</span>
+                        ${noteHtml}
+                    </div>
+                `;
+            }).join("");
+
+            group.appendChild(header);
+            group.appendChild(content);
+            exerciseHistoryContainer.appendChild(group);
+        });
+    });
+}
+
+function renderTrainingSummaryRangeChips() {
+    renderDateRangeChips(summaryRangeContainer, summaryRangeDays, function (days) {
+        summaryRangeDays = days;
+        renderTrainingSummary();
+    });
+}
+
+// Antrenman Özeti: toplam hacim + kas grubu dağılımı + itme/çekme dengesi.
+// Hepsi zaten yüklü workouts/exercises dizilerinden türetiliyor, backend'e
+// dokunmuyor. Mevcut haftalık liderlik tablosunun (.weekly-stat-row ailesi)
+// çubuk bileşenini tekrar kullanıyor.
+function renderTrainingSummary() {
+    if (!trainingSummarySection) {
+        return;
+    }
+
+    renderTrainingSummaryRangeChips();
+
+    const cutoffKey = getCutoffDateKey(summaryRangeDays);
+
+    const workoutsInRange = cutoffKey
+        ? workouts.filter(function (workout) { return workout.date >= cutoffKey; })
+        : workouts;
+
+    if (workoutsInRange.length === 0) {
+        trainingSummarySection.classList.add("hidden");
+        return;
+    }
+
+    trainingSummarySection.classList.remove("hidden");
+
+    const categoryByName = new Map();
+    const movementTypeByName = new Map();
+    exercises.forEach(function (exercise) {
+        categoryByName.set(exercise.name, exercise.category);
+        movementTypeByName.set(exercise.name, exercise.movementType);
+    });
+
+    let totalVolume = 0;
+    const volumeByCategory = {};
+    let pushVolume = 0;
+    let pullVolume = 0;
+
+    workoutsInRange.forEach(function (workout) {
+        if (workout.weightValue == null) {
+            return;
+        }
+
+        const setsNum = parseFloat(workout.sets);
+        const repsNum = parseFloat(workout.reps);
+
+        if (!Number.isFinite(setsNum) || !Number.isFinite(repsNum)) {
+            return;
+        }
+
+        const volume = workout.weightValue * setsNum * repsNum;
+        const category = categoryByName.get(workout.exercise) || "Diğer";
+
+        totalVolume += volume;
+        volumeByCategory[category] = (volumeByCategory[category] || 0) + volume;
+
+        // Kategoriye değil, HAREKETİN KENDİ etiketine göre — Yönetim
+        // sekmesinde hareket bazında düzenlenebiliyor (bkz. updateExerciseMovementType).
+        const movementType = movementTypeByName.get(workout.exercise);
+        if (movementType === "itme") {
+            pushVolume += volume;
+        } else if (movementType === "cekme") {
+            pullVolume += volume;
+        }
+    });
+
+    summaryVolumeEl.textContent = `${Math.round(totalVolume).toLocaleString("tr-TR")} kg`;
+
+    const categoryEntries = Object.keys(volumeByCategory)
+        .map(function (category) { return { category: category, volume: volumeByCategory[category] }; })
+        .sort(function (a, b) { return b.volume - a.volume; });
+
+    const maxCategoryVolume = categoryEntries.length > 0 ? categoryEntries[0].volume : 0;
+
+    muscleBalanceListContainer.innerHTML = categoryEntries.map(function (entry) {
+        const barPercent = maxCategoryVolume > 0 ? (entry.volume / maxCategoryVolume) * 100 : 0;
+
+        return `
+            <div class="weekly-stat-row">
+                <span class="weekly-stat-name">${escapeHTML(entry.category)}</span>
+                <div class="weekly-stat-bar">
+                    <div class="weekly-stat-fill" style="width: ${barPercent}%"></div>
+                </div>
+                <span class="weekly-stat-days">${Math.round(entry.volume).toLocaleString("tr-TR")}</span>
+            </div>
+        `;
+    }).join("");
+
+    const pushPullTotal = pushVolume + pullVolume;
+
+    if (pushPullTotal === 0) {
+        pushPullBalanceContainer.innerHTML = "<p>Bu aralıkta itme/çekme hareketi yok.</p>";
+    } else {
+        const rows = [
+            { label: "İtme", volume: pushVolume },
+            { label: "Çekme", volume: pullVolume }
+        ];
+
+        pushPullBalanceContainer.innerHTML = rows.map(function (row) {
+            const barPercent = (row.volume / pushPullTotal) * 100;
+
+            return `
+                <div class="weekly-stat-row">
+                    <span class="weekly-stat-name">${escapeHTML(row.label)}</span>
+                    <div class="weekly-stat-bar">
+                        <div class="weekly-stat-fill" style="width: ${barPercent}%"></div>
+                    </div>
+                    <span class="weekly-stat-days">%${Math.round(barPercent)}</span>
+                </div>
+            `;
+        }).join("");
+    }
+}
+
 function renderWorkouts() {
     populateProgressExerciseSelect();
     renderProgressChart();
+    renderExerciseHistory();
+    renderTrainingSummary();
     updateLastWorkoutHint();
     renderCalendar();
     renderTodayStats();
@@ -1506,10 +2095,11 @@ function editWorkout(id) {
     editingId = id;
     submitButton.textContent = "Güncelle";
 
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-    });
+    // Düzenleme formu "Kaydet" sekmesinde duruyor, ama bu buton İlerleme
+    // sekmesindeki geçmiş listesinde — önce doğru sekmeye geçmezsek form
+    // görünmez bir sekmede dolar, kullanıcı sadece mevcut sekmenin en
+    // üstüne atlandığını görür.
+    switchTab("today");
 }
 
 async function deleteWorkout(id) {
@@ -1660,7 +2250,8 @@ addExerciseForm.addEventListener("submit", async function (event) {
 
     const newExercise = {
         category: newExerciseCategoryInput.value.trim(),
-        name: newExerciseNameInput.value.trim()
+        name: newExerciseNameInput.value.trim(),
+        movementType: newExerciseMovementTypeSelect.value || null
     };
 
     try {
@@ -1841,6 +2432,89 @@ async function changeUserPassword(username) {
     }
 }
 
+// Kahraman animasyon anı — bir hareket şimdiye kadarki en yüksek tahmini
+// 1RM'ini (ham ağırlık değil) geçtiğinde tek seferlik bir kutlama gösterir.
+// Sadece client-side hesaplanır (workouts dizisi zaten yüklü), yeni bir API
+// çağrısı gerekmez. Rozette yine GERÇEK kaldırılan ağırlık gösterilir —
+// 1RM sadece karşılaştırma motorunda, görünmeden çalışır.
+function checkForPR(savedWorkout) {
+    if (savedWorkout.weightValue == null) {
+        return;
+    }
+
+    const savedOneRepMax = estimateOneRepMax(savedWorkout.weightValue, savedWorkout.reps);
+
+    const priorMax = workouts
+        .filter(function (w) {
+            return w.exercise === savedWorkout.exercise && w.id !== savedWorkout.id && w.weightValue != null;
+        })
+        .reduce(function (max, w) {
+            return Math.max(max, estimateOneRepMax(w.weightValue, w.reps));
+        }, -Infinity);
+
+    if (priorMax === -Infinity || savedOneRepMax <= priorMax) {
+        return;
+    }
+
+    showPRCelebration(savedWorkout.weightValue);
+}
+
+// "Plaka Çarpması": bir plaka sekerek merkeze oturur, çarpma anında flaş +
+// şok dalgası + istatistik kutularında mikro sarsıntı aynı anda tetiklenir,
+// ardından etiket belirir. GSAP yoksa (örn. self-hosted dosya yüklenemediyse)
+// sessizce atlanır — kutlama olmaması uygulamayı bozmaz.
+function showPRCelebration(weightValue) {
+    const overlay = document.getElementById("prCelebration");
+
+    if (!overlay || typeof gsap === "undefined") {
+        return;
+    }
+
+    const plate = overlay.querySelector(".pr-plate");
+    const shockwave = overlay.querySelector(".pr-shockwave");
+    const flash = overlay.querySelector(".pr-flash");
+    const label = overlay.querySelector(".pr-label");
+    const valueEl = document.getElementById("prPlateValue");
+    const statTiles = document.querySelector(".stat-tiles");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    valueEl.textContent = Math.round(weightValue);
+    overlay.classList.remove("hidden");
+
+    const tl = gsap.timeline({
+        onComplete: function () {
+            overlay.classList.add("hidden");
+        }
+    });
+
+    if (reduceMotion) {
+        gsap.set([plate, label], { opacity: 1, scale: 1, x: 0, rotation: 0 });
+        gsap.set([shockwave, flash], { opacity: 0 });
+
+        tl.to({}, { duration: 1.1 })
+            .to([plate, label], { opacity: 0, duration: 0.3 });
+    } else {
+        gsap.set(plate, { x: "55vw", rotation: 20, opacity: 1 });
+        gsap.set(label, { opacity: 0, scale: 0.7 });
+        gsap.set(shockwave, { opacity: 0, scale: 0.6 });
+        gsap.set(flash, { opacity: 0 });
+
+        tl.to(plate, { x: 0, rotation: 0, duration: 0.45, ease: "back.out(1.8)" })
+            .addLabel("impact")
+            .to(flash, { opacity: 0.18, duration: 0.07, yoyo: true, repeat: 1 }, "impact")
+            .to(shockwave, { opacity: 0.6, scale: 1.1, duration: 0.01 }, "impact")
+            .to(shockwave, { opacity: 0, scale: 2.3, duration: 0.5, ease: "power2.out" }, "impact")
+            .to(statTiles, { x: 6, duration: 0.05, repeat: 5, yoyo: true, ease: "none" }, "impact")
+            .to(label, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, "impact+=0.15")
+            .to({}, { duration: 1.0 })
+            .to([plate, label], { opacity: 0, scale: 0.9, y: -10, duration: 0.25, ease: "power2.in" });
+    }
+
+    if (navigator.vibrate) {
+        navigator.vibrate(reduceMotion ? [60] : [40, 50, 80]);
+    }
+}
+
 form.addEventListener("submit", async function (event) {
     event.preventDefault();
 
@@ -1865,6 +2539,8 @@ form.addEventListener("submit", async function (event) {
         date: document.getElementById("date").value,
         note: document.getElementById("note").value.trim()
     };
+
+    let savedWorkout = null;
 
     try {
         if (editingId !== null) {
@@ -1896,9 +2572,17 @@ form.addEventListener("submit", async function (event) {
             if (!response.ok) {
                 throw new Error("Kayıt başarısız.");
             }
+
+            savedWorkout = await response.json();
         }
 
         await loadWorkouts();
+
+        // Sadece yeni kayıtta (düzenlemede değil) ve o hareketin şimdiye kadarki
+        // en ağır kaydını geçtiyse tetiklenir — tamamen client-side, backend'e dokunmaz.
+        if (savedWorkout) {
+            checkForPR(savedWorkout);
+        }
 
         form.reset();
         weightTypeInput.value = "kg";

@@ -159,6 +159,52 @@ if (exerciseCount === 0) {
     });
 }
 
+const exerciseColumns = db.prepare(`
+  PRAGMA table_info(exercises)
+`).all();
+
+const hasMovementTypeColumn = exerciseColumns.some(function (column) {
+    return column.name === "movementType";
+});
+
+if (!hasMovementTypeColumn) {
+    db.prepare(`
+    ALTER TABLE exercises ADD COLUMN movementType TEXT
+  `).run();
+
+    // Geriye dönük doldurma: önceki sabit kategori eşlemesiyle aynı mantık
+    // (mevcut İtme/Çekme dengesi davranışı korunur) — sonrasında her hareket
+    // admin tarafından kendi başına düzenlenebilir, kategoriye bağlı kalmaz.
+    const backfillPush = ["Göğüs", "Omuz", "Triceps"];
+    const backfillPull = ["Sırt", "Biceps"];
+
+    const updateMovementType = db.prepare(`
+    UPDATE exercises SET movementType = ? WHERE id = ?
+  `);
+
+    db.prepare(`SELECT id, category FROM exercises`).all().forEach(function (exercise) {
+        let movementType = null;
+
+        if (backfillPush.includes(exercise.category)) {
+            movementType = "itme";
+        } else if (backfillPull.includes(exercise.category)) {
+            movementType = "cekme";
+        }
+
+        updateMovementType.run(movementType, exercise.id);
+    });
+}
+
+const hasVideoFileColumn = exerciseColumns.some(function (column) {
+    return column.name === "videoFile";
+});
+
+if (!hasVideoFileColumn) {
+    db.prepare(`
+    ALTER TABLE exercises ADD COLUMN videoFile TEXT
+  `).run();
+}
+
 db.prepare(`
   CREATE TABLE IF NOT EXISTS measurements (
     id TEXT PRIMARY KEY,
@@ -621,18 +667,25 @@ app.get("/api/exercises", authenticateToken, function (req, res) {
     // rowid sırası = ekleme sırası; kategoriler seed'deki dizilişini korur,
     // yeni eklenenler kendi kategorisinin sonuna düşer.
     const exercises = db.prepare(`
-    SELECT id, name, category FROM exercises
+    SELECT id, name, category, movementType, videoFile FROM exercises
     ORDER BY rowid ASC
   `).all();
 
     res.json(exercises);
 });
 
+const VALID_MOVEMENT_TYPES = ["itme", "cekme"];
+
+function cleanMovementType(value) {
+    return VALID_MOVEMENT_TYPES.includes(value) ? value : null;
+}
+
 // Hareket eklemek bilerek admin'e kısıtlı değil — 4 kişilik grup, herkes
-// salonda yeni alet görünce ekleyebilsin. Silme admin'de kalıyor.
+// salonda yeni alet görünce ekleyebilsin. Silme/düzenleme admin'de kalıyor.
 app.post("/api/exercises", authenticateToken, function (req, res) {
     const name = (req.body.name || "").trim();
     const category = (req.body.category || "").trim();
+    const movementType = cleanMovementType(req.body.movementType);
 
     if (!name || !category) {
         return res.status(400).json({
@@ -653,14 +706,42 @@ app.post("/api/exercises", authenticateToken, function (req, res) {
     const exercise = {
         id: crypto.randomUUID(),
         name,
-        category
+        category,
+        movementType
     };
 
     db.prepare(`
-    INSERT INTO exercises (id, name, category) VALUES (?, ?, ?)
-  `).run(exercise.id, exercise.name, exercise.category);
+    INSERT INTO exercises (id, name, category, movementType) VALUES (?, ?, ?, ?)
+  `).run(exercise.id, exercise.name, exercise.category, exercise.movementType);
 
     res.status(201).json(exercise);
+});
+
+// Var olan bir hareketin İtme/Çekme etiketini düzenler — admin-only, mevcut
+// silme yetkisiyle aynı model (kataloğu "yönetmek" admin'in işi, "eklemek"
+// herkesin işi kalıyor).
+app.put("/api/admin/exercises/:id", authenticateToken, requireAdmin, function (req, res) {
+    const { id } = req.params;
+    const movementType = cleanMovementType(req.body.movementType);
+
+    const existing = db.prepare(`
+    SELECT id FROM exercises WHERE id = ?
+  `).get(id);
+
+    if (!existing) {
+        return res.status(404).json({
+            message: "Hareket bulunamadı."
+        });
+    }
+
+    db.prepare(`
+    UPDATE exercises SET movementType = ? WHERE id = ?
+  `).run(movementType, id);
+
+    res.json({
+        message: "Hareket güncellendi.",
+        movementType
+    });
 });
 
 app.delete("/api/admin/exercises/:id", authenticateToken, requireAdmin, function (req, res) {
@@ -822,17 +903,59 @@ app.get("/api/share/overview", authenticateToken, function (req, res) {
   `).all(me);
 
     res.json({
-        users: users.map(function (user) {
-            const request = outgoingByOwner[user.username];
-            return {
-                username: user.username,
-                name: user.name,
-                status: request ? request.status : "none",
-                requestId: request ? request.id : null
-            };
-        }),
+        // Burada SADECE zaten bir ilişkin olan kullanıcılar dönüyor (istek
+        // atmış/onaylanmış/reddedilmiş) — tüm kayıtlı kullanıcıların açık bir
+        // listesi değil. Yeni/tanışmadığın birini bulmak için ayrı arama ucu var.
+        users: users
+            .map(function (user) {
+                const request = outgoingByOwner[user.username];
+                return {
+                    username: user.username,
+                    name: user.name,
+                    status: request ? request.status : "none",
+                    requestId: request ? request.id : null
+                };
+            })
+            .filter(function (user) {
+                return user.status !== "none";
+            }),
         incoming,
         viewers
+    });
+});
+
+// Tüm kullanıcı listesini açık göstermek yerine, tek tek kullanıcı adıyla
+// (birebir eşleşme) arama. Kayıtlı kullanıcı sayısı küçük bir grup için bile
+// "takip etmek istediğin kişiyi ara, listeyi gezme" ilkesini korur.
+app.get("/api/share/search", authenticateToken, function (req, res) {
+    const me = req.user.username;
+    const query = (req.query.username || "").trim();
+
+    if (!query) {
+        return res.status(400).json({ message: "Kullanıcı adı girilmeli." });
+    }
+
+    if (query === me) {
+        return res.status(400).json({ message: "Kendi adını arayamazsın." });
+    }
+
+    const user = db.prepare(`
+    SELECT username, name FROM users WHERE username = ?
+  `).get(query);
+
+    if (!user) {
+        return res.status(404).json({ message: "Kullanıcı bulunamadı." });
+    }
+
+    const existing = db.prepare(`
+    SELECT id, status FROM shareRequests WHERE requester = ? AND owner = ?
+  `).get(me, user.username);
+
+    res.json({
+        username: user.username,
+        name: user.name,
+        status: existing ? existing.status : "none",
+        requestId: existing ? existing.id : null
     });
 });
 

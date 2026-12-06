@@ -4,15 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Spor Ağırlık Takibi</title>
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f6fb" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1220" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#EDEAE2" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171511" />
     <link rel="manifest" href="manifest.json" />
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Malmert" />
-    <link rel="stylesheet" href="style.css?v=11" />
+    <meta name="apple-mobile-web-app-title" content="Gym" />
+    <link rel="stylesheet" href="style.css?v=26" />
 </head>
 <body>
 
@@ -30,7 +30,7 @@
                     </g>
                 </svg>
             </div>
-            <h1>Malmert</h1>
+            <h1>Gym</h1>
             <p class="subtitle">Antrenman kayıtlarını görmek için giriş yap.</p>
 
             <form id="loginForm">
@@ -68,7 +68,7 @@
                     </svg>
                 </span>
                 <div class="brand-text">
-                    <strong>Malmert</strong>
+                    <strong>Gym</strong>
                     <span id="activeUserName"></span>
                 </div>
             </div>
@@ -87,18 +87,28 @@
             <!-- SEKME: BUGÜN -->
             <div id="view-today" class="tab-view">
                 <div class="stat-tiles">
-                    <div class="stat-tile">
+                    <div class="stat-tile stat-tile--week">
                         <span class="stat-value" id="statWeek">0</span>
                         <span class="stat-label">gün bu hafta</span>
                     </div>
-                    <div class="stat-tile">
+                    <div class="stat-tile stat-tile--streak">
                         <span class="stat-value" id="statStreak">0</span>
-                        <span class="stat-label">gün seri</span>
+                        <span class="stat-label">hafta seri</span>
                     </div>
-                    <div class="stat-tile">
+                    <div class="stat-tile stat-tile--month">
                         <span class="stat-value" id="statMonth">0</span>
                         <span class="stat-label">gün bu ay</span>
                     </div>
+                </div>
+
+                <div id="prCelebration" class="pr-celebration hidden" aria-live="polite">
+                    <div class="pr-flash"></div>
+                    <div class="pr-shockwave"></div>
+                    <div class="pr-plate">
+                        <span class="pr-plate-value" id="prPlateValue">0</span>
+                        <span class="pr-plate-unit">kg</span>
+                    </div>
+                    <div class="pr-label">YENİ REKOR</div>
                 </div>
 
                 <section id="entryCard" class="card">
@@ -177,7 +187,7 @@
 
                             <label>
                                 Ağırlık
-                                <input type="number" id="weight" placeholder="Örn: 60" required />
+                                <input type="number" step="0.1" id="weight" placeholder="Örn: 60" required />
                             </label>
                         </div>
 
@@ -213,10 +223,26 @@
                 <section id="progressSection" class="card hidden">
                     <h2>İlerleme Grafiği</h2>
                     <label>
-                        Hareket
+                        Göster
                         <select id="progressExercise"></select>
                     </label>
                     <div id="progressChart" class="progress-chart"></div>
+                </section>
+
+                <section id="trainingSummarySection" class="card hidden">
+                    <h2>Antrenman Özeti</h2>
+                    <div id="summaryRange" class="metric-chips"></div>
+
+                    <div class="summary-stat">
+                        <span class="summary-stat-label">Toplam Hacim</span>
+                        <span class="summary-stat-value" id="summaryVolume">0 kg</span>
+                    </div>
+
+                    <h3>Kas Grubu Dağılımı</h3>
+                    <div id="muscleBalanceList" class="weekly-stats-list"></div>
+
+                    <h3>İtme / Çekme Dengesi</h3>
+                    <div id="pushPullBalance" class="weekly-stats-list"></div>
                 </section>
 
                 <section id="calendarSection" class="card hidden">
@@ -286,6 +312,16 @@
                 </section>
             </div>
 
+            <!-- SEKME: HAREKETLER -->
+            <div id="view-exercises" class="tab-view hidden">
+                <section class="card">
+                    <h2>Hareketlere Göre Geçmiş</h2>
+                    <p class="subtitle">Bir harekete tıkla, o harekette girdiğin kayıtları gör.</p>
+                    <div id="exerciseHistoryRange" class="metric-chips"></div>
+                    <div id="exerciseHistoryList" class="exercise-history-list"></div>
+                </section>
+            </div>
+
             <!-- SEKME: ARKADAŞLAR -->
             <div id="view-friends" class="tab-view hidden">
                 <section id="weeklyStatsSection" class="card hidden">
@@ -296,7 +332,13 @@
 
                 <section id="friendsSection" class="card hidden">
                     <h2>Arkadaşlar</h2>
-                    <p class="subtitle">İstek atıp onay alırsan arkadaşının antrenmanlarını görebilirsin; senin verini de sadece onay verdiklerin görür.</p>
+                    <p class="subtitle">İstek atıp onay alırsan arkadaşının antrenmanlarını görebilirsin; senin verini de sadece onay verdiklerin görür. Birini takip etmek için kullanıcı adıyla ara.</p>
+
+                    <form id="friendSearchForm" class="friend-search-form">
+                        <input type="text" id="friendSearchInput" placeholder="Kullanıcı adıyla ara" required />
+                        <button type="submit">Ara</button>
+                    </form>
+                    <div id="friendSearchResult"></div>
 
                     <div id="incomingRequests"></div>
                     <div id="friendsList" class="friends-list"></div>
@@ -337,6 +379,15 @@
                         <label>
                             Hareket adı
                             <input type="text" id="newExerciseName" placeholder="Örn: Kalf Raise Makine" required />
+                        </label>
+
+                        <label>
+                            İtme / Çekme
+                            <select id="newExerciseMovementType">
+                                <option value="">Hariç</option>
+                                <option value="itme">İtme</option>
+                                <option value="cekme">Çekme</option>
+                            </select>
                         </label>
 
                         <button type="submit">Hareket Ekle</button>
@@ -396,6 +447,10 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19l5-6 4 3 7-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <span>İlerleme</span>
             </button>
+            <button type="button" class="tab-btn" data-tab="exercises">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+                <span>Hareketler</span>
+            </button>
             <button type="button" class="tab-btn" data-tab="friends">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="9.5" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 14.6c2.6-.4 4.6 1 5 3.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                 <span>Arkadaşlar</span>
@@ -406,8 +461,20 @@
             </button>
         </nav>
 
+        <div id="exerciseVideoModal" class="video-modal hidden">
+            <div class="video-modal-backdrop" id="exerciseVideoBackdrop"></div>
+            <div class="video-modal-box">
+                <div class="video-modal-header">
+                    <strong id="exerciseVideoTitle"></strong>
+                    <button type="button" id="exerciseVideoClose" class="video-modal-close" aria-label="Kapat">✕</button>
+                </div>
+                <video id="exerciseVideoPlayer" playsinline muted loop controls></video>
+            </div>
+        </div>
+
     </div>
 
-    <script src="script.js?v=11"></script>
+    <script src="gsap.min.js"></script>
+    <script src="script.js?v=26"></script>
 </body>
 </html>

@@ -1,14 +1,21 @@
-const CACHE_NAME = "malmert-v10";
+const CACHE_NAME = "gym-v10";
 
 // ?v= değerleri index.html'dekilerle aynı tutulmalı (deploy'da birlikte artır).
 const PRECACHE_URLS = [
     "/",
     "/index.html",
-    "/style.css?v=11",
-    "/script.js?v=11",
+    "/style.css?v=26",
+    "/script.js?v=26",
     "/manifest.json",
     "/icons/icon-192.png",
-    "/icons/icon-512.png"
+    "/icons/icon-512.png",
+    "/fonts/barlow-600-latin.woff2",
+    "/fonts/barlow-600-latinext.woff2",
+    "/fonts/barlow-700-latin.woff2",
+    "/fonts/barlow-700-latinext.woff2",
+    "/fonts/barlow-800-latin.woff2",
+    "/fonts/barlow-800-latinext.woff2",
+    "/gsap.min.js"
 ];
 
 self.addEventListener("install", function (event) {
