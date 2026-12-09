@@ -1,11 +1,11 @@
 services:
   backend:
     build: ./backend
-    container_name: malmert-backend
+    container_name: gymforwe-backend
     restart: unless-stopped
     env_file: .env
     volumes:
-      - /data/malmert:/app/data
+      - /data/gymforwe:/app/data
     healthcheck:
       test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3000/', r => process.exit(0)).on('error', () => process.exit(1))"]
       interval: 30s
@@ -14,7 +14,7 @@ services:
 
   web:
     build: ./frontend
-    container_name: malmert-web
+    container_name: gymforwe-web
     restart: unless-stopped
     depends_on:
       - backend
