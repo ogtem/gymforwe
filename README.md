@@ -1,8 +1,15 @@
 # Gym For We — Spor Ağırlık Takip PWA'si
 
-Küçük bir arkadaş grubunun antrenman kayıtlarını (ağırlık/set/tekrar), vücut
-ölçümlerini ve ilerlemesini tuttuğu, kendi barındırdığım (self-hosted) bir
-web uygulaması. Üretimde gerçek kullanıcılarla çalışıyor.
+Piyasada özellik dolu antrenman uygulamaları zaten var; buradaki ihtiyaç daha
+basitti — son yaptığım hareketi kaç tekrar, hangi ağırlıkla yaptığımı
+hatırlamak. Normalde bunu bir not uygulamasına yazardım, ama bu kadar
+içindeyken küçük bir web uygulaması yazmayı tercih ettim. Elbette durup
+kalamadım, zamanla birkaç özellik daha eklendi — yine de fikir hâlâ sade:
+küçük bir arkadaş grubunun antrenman kayıtlarını (ağırlık/set/tekrar), vücut
+ölçümlerini ve ilerlemesini tutan, kendi barındırdığım (self-hosted) bir
+uygulama. Üretimde gerçek kullanıcılarla çalışıyor.
+
+Benzer bir ihtiyacı olan varsa kullanabilir; görüş ve öneriler için açığım.
 
 ## Özellikler
 
