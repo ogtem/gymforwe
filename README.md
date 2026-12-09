@@ -1,4 +1,4 @@
-# Malmert — Spor Ağırlık Takip PWA'si
+# Gym For We — Spor Ağırlık Takip PWA'si
 
 Küçük bir grubun (4 kişi) antrenman kayıtlarını (ağırlık/set/tekrar), vücut
 ölçümlerini ve ilerlemesini tuttuğu, kendi barındırdığım (self-hosted) bir
